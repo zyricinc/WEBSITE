@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zyric™ by Stapel — AI Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #050507;
+  --bg2:     #0c0c10;
+  --bg3:     #111116;
+  --bg4:     #18181f;
+  --rim:     rgba(255,255,255,.07);
+  --rim2:    rgba(255,255,255,.13);
+  --rim3:    rgba(255,255,255,.22);
+  --text:    #ffffff;
+  --text2:   rgba(255,255,255,.52);
+  --text3:   rgba(255,255,255,.26);
+  --acc:     #ffffff;
+  --acc2:    rgba(255,255,255,.10);
+  --r:       9999px;
+  --rc:      14px;
+  --rc2:     20px;
+  /* Glass */
+  --glass-bg:     rgba(255,255,255,.045);
+  --glass-border: rgba(255,255,255,.10);
+  --glass-blur:   20px;
+  --glass-shine:  rgba(255,255,255,.08);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  cursor:none;
+}
+
+/* ── CURSOR */
+#cur{position:fixed;pointer-events:none;z-index:9999;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);transition:width .2s,height .2s;}
+#cur-r{position:fixed;pointer-events:none;z-index:9998;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.2);transform:translate(-50%,-50%);transition:all .13s cubic-bezier(.23,1,.32,1);}
+body.ch #cur{width:36px;height:36px;background:rgba(255,255,255,.06);}
+body.ch #cur-r{opacity:0;}
+
+/* ── NOISE */
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px;}
+
+/* ── AMBIENT GLOW ORBS */
+.orb-wrap{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.13;}
+.orb-1{width:700px;height:700px;background:rgba(120,100,255,.5);top:-200px;left:-150px;animation:orbDrift1 18s ease-in-out infinite alternate;}
+.orb-2{width:600px;height:600px;background:rgba(60,80,200,.4);bottom:-200px;right:-100px;animation:orbDrift2 22s ease-in-out infinite alternate;}
+.orb-3{width:400px;height:400px;background:rgba(255,255,255,.15);top:40%;left:55%;animation:orbDrift3 26s ease-in-out infinite alternate;}
+@keyframes orbDrift1{to{transform:translate(80px,60px);}}
+@keyframes orbDrift2{to{transform:translate(-60px,-80px);}}
+@keyframes orbDrift3{to{transform:translate(-40px,50px);}}
+
+/* ═══════════ GLASS UTILITY ═══════════ */
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--glass-border);
+  position:relative;
+  overflow:hidden;
+}
+.glass::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--glass-shine) 0%,transparent 55%,rgba(255,255,255,.02) 100%);
+  pointer-events:none;border-radius:inherit;
+}
+
+/* ═══════════ SPLASH ═══════════ */
+#intro-splash{
+  position:fixed;inset:0;z-index:99999;
+  background:#030305;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  transition:opacity .8s ease,transform .8s ease;
+  overflow:hidden;
+}
+#intro-splash::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 55% at 50% 55%,rgba(100,80,255,.08) 0%,transparent 70%);
+  pointer-events:none;
+}
+/* Animated grid lines on splash */
+#intro-splash::after{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+  mask-image:radial-gradient(ellipse 60% 60% at 50% 50%,black,transparent);
+}
+#intro-splash.hide{opacity:0;pointer-events:none;}
+body.splash-active{overflow:hidden;}
+
+.splash-logo-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  opacity:0;transform:translateY(20px);
+  animation:splashIn .9s .2s cubic-bezier(.23,1,.32,1) forwards;
+  position:relative;z-index:1;
+}
+@keyframes splashIn{to{opacity:1;transform:none;}}
+
+.splash-mark{width:96px;height:96px;position:relative;margin-bottom:32px;}
+.splash-mark svg{width:100%;height:100%;filter:drop-shadow(0 0 32px rgba(255,255,255,.22)) drop-shadow(0 0 80px rgba(120,100,255,.4));}
+
+/* Rotating ring around logo on splash */
+.splash-ring{
+  position:absolute;inset:-16px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  animation:spinRing 8s linear infinite;
+}
+.splash-ring::before{
+  content:'';position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.5);
+  box-shadow:0 0 8px rgba(255,255,255,.8);
+}
+@keyframes spinRing{to{transform:rotate(360deg);}}
+
+.splash-brand{font-size:3.4rem;font-weight:700;color:#fff;letter-spacing:-.05em;line-height:1;margin-bottom:6px;}
+.splash-by{font-size:.78rem;font-weight:400;color:rgba(255,255,255,.28);letter-spacing:.2em;text-transform:uppercase;margin-bottom:52px;}
+.splash-by em{font-style:normal;color:rgba(255,255,255,.45);}
+
+.splash-loader{width:120px;height:1px;background:rgba(255,255,255,.08);border-radius:1px;overflow:hidden;opacity:0;animation:splashIn .6s .8s ease forwards;}
+.splash-loader-bar{height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);width:0%;animation:loaderFill 1.7s .85s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes loaderFill{to{width:100%;}}
+
+/* ═══════════ NAV ═══════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:800;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 48px;
+  transition:all .4s;
+}
+nav.solid{
+  background:rgba(5,5,7,.75);
+  backdrop-filter:blur(28px);
+  -webkit-backdrop-filter:blur(28px);
+  border-bottom:1px solid var(--rim);
+  padding:12px 48px;
+}
+
+.nav-logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.nav-logo-img{width:30px;height:30px;filter:drop-shadow(0 0 10px rgba(255,255,255,.3));}
+.nav-logo-text{font-size:.95rem;font-weight:700;letter-spacing:-.02em;color:#fff;}
+.nav-logo-text sup{font-size:.55rem;opacity:.4;vertical-align:super;}
+.nav-logo-by{font-size:.65rem;color:rgba(255,255,255,.28);font-weight:300;letter-spacing:.06em;margin-left:2px;}
+
+.nav-links{display:flex;gap:2px;list-style:none;}
+.nav-links a{font-size:.82rem;font-weight:400;padding:8px 14px;color:var(--text2);text-decoration:none;transition:color .2s;border-radius:6px;}
+.nav-links a:hover,.nav-links a.active{color:#fff;}
+.nav-links a.active{background:rgba(255,255,255,.05);}
+
+.nav-cta{
+  font-size:.8rem;font-weight:600;letter-spacing:.01em;
+  padding:9px 20px;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);
+  color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:var(--r);
+  text-decoration:none;display:inline-block;transition:all .25s;
+}
+.nav-cta:hover{background:rgba(255,255,255,.14);border-color:var(--rim3);}
+
+/* ═══════════ HERO ═══════════ */
+.hero{
+  position:relative;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding:140px 48px 0;
+  text-align:center;overflow:hidden;z-index:2;
+}
+
+/* Planet */
+.planet-wrap{position:absolute;bottom:-18%;left:50%;transform:translateX(-50%);width:min(960px,115vw);height:min(960px,115vw);pointer-events:none;z-index:0;}
+.planet-body{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,rgba(55,50,80,.85) 0%,rgba(35,32,55,.7) 22%,rgba(15,13,25,.55) 48%,rgba(5,5,10,.3) 65%,transparent 78%);}
+.planet-rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,transparent 38%,rgba(255,255,255,.14) 47%,rgba(255,255,255,.06) 56%,transparent 64%);}
+.planet-glow{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(ellipse at 50% 38%,rgba(100,80,255,.06) 0%,transparent 55%);filter:blur(40px);}
+.planet-hi{position:absolute;top:20%;left:56%;width:24%;height:17%;background:radial-gradient(ellipse,rgba(255,255,255,.18) 0%,transparent 70%);filter:blur(14px);border-radius:50%;}
+
+/* Grid overlay on hero */
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,black 0%,transparent 100%);
+}
+
+/* Badges */
+.hero-badges{display:flex;align-items:center;gap:8px;margin-bottom:28px;position:relative;z-index:2;opacity:0;animation:fadeUp .7s .15s ease forwards;}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--r);font-size:.75rem;font-weight:500;letter-spacing:.02em;transition:background .2s;}
+.badge-filled{
+  background:rgba(255,255,255,.10);
+  backdrop-filter:blur(14px);
+  color:#fff;border:1px solid rgba(255,255,255,.2);
+}
+.badge-outline{
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(14px);
+  color:var(--text2);border:1px solid var(--rim);
+}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:#fff;flex-shrink:0;animation:pulseDot 2s infinite;}
+@keyframes pulseDot{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* Headline */
+.hero-h1{font-size:clamp(2.8rem,5.5vw,5.4rem);font-weight:700;line-height:1.1;letter-spacing:-.04em;color:#fff;margin-bottom:20px;max-width:800px;position:relative;z-index:2;opacity:0;animation:fadeUp .8s .3s ease forwards;}
+.hero-h1 .grad{background:linear-gradient(135deg,#fff 40%,rgba(180,170,255,.8) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.hero-sub{font-size:.97rem;font-weight:300;color:var(--text2);max-width:440px;line-height:1.7;margin-bottom:36px;position:relative;z-index:2;opacity:0;animation:fadeUp .8s .45s ease forwards;}
+
+/* Buttons */
+.hero-btns{display:flex;align-items:center;gap:12px;position:relative;z-index:2;opacity:0;animation:fadeUp .8s .6s ease forwards;}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:500;
+  padding:12px 26px;
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(12px);
+  color:var(--text2);border:1px solid var(--rim2);border-radius:10px;text-decoration:none;transition:all .25s;
+}
+.btn-outline:hover{color:#fff;border-color:var(--rim3);background:rgba(255,255,255,.09);}
+.btn-filled{
+  display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;
+  padding:12px 26px;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(16px);
+  color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:10px;text-decoration:none;transition:all .25s;
+}
+.btn-filled:hover{background:rgba(255,255,255,.2);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+
+/* Dashboard */
+.dash-peek{position:relative;z-index:2;margin-top:64px;width:100%;max-width:880px;opacity:0;animation:slideUp 1s .8s ease forwards;}
+@keyframes slideUp{from{opacity:0;transform:translateY(60px);}to{opacity:1;transform:translateY(0);}}
+
+.app-frame{
+  background:rgba(12,12,16,.8);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid var(--rim);
+  border-radius:var(--rc2) var(--rc2) 0 0;overflow:hidden;
+  box-shadow:0 -8px 80px rgba(100,80,255,.06),0 0 0 1px var(--rim),0 40px 100px rgba(0,0,0,.5);
+}
+.app-frame::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.05) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+.app-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--rim);background:rgba(8,8,12,.6);}
+.app-nav-logo{font-size:.8rem;font-weight:700;color:#fff;letter-spacing:.01em;display:flex;align-items:center;gap:6px;}
+.app-nav-logo svg{width:16px;height:16px;filter:drop-shadow(0 0 5px rgba(255,255,255,.4));}
+.app-nav-links{display:flex;gap:0;}
+.app-nav-links a{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--text3);padding:6px 12px;text-decoration:none;transition:color .2s;border-radius:6px;}
+.app-nav-links a:hover{color:var(--text2);}
+.anl-icon{font-size:.75rem;opacity:.6;}
+.app-nav-right{display:flex;align-items:center;gap:8px;}
+.app-bell{font-size:.8rem;color:var(--text3);}
+.app-av{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;border:1px solid var(--rim2);}
+
+.app-body{padding:20px;}
+.app-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.app-title{font-size:1rem;font-weight:700;color:#fff;}
+.app-invite{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;padding:6px 14px;background:rgba(255,255,255,.05);backdrop-filter:blur(8px);color:var(--text2);border:1px solid var(--rim);border-radius:6px;}
+
+.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+.sc{
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--rim);
+  border-radius:var(--rc);padding:14px 16px;position:relative;overflow:hidden;
+  transition:border-color .3s;
+}
+.sc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.05) 0%,transparent 60%);pointer-events:none;}
+.sc:hover{border-color:var(--rim2);}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.sc-label{font-size:.67rem;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;}
+.sc-change{font-size:.67rem;color:rgba(255,255,255,.5);}
+.sc-val{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.02em;position:relative;}
+.sc-spark{height:28px;width:100%;}
+.sc-spark svg{width:100%;height:100%;}
+
+.app-lower{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.app-card{
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--rim);border-radius:var(--rc);padding:16px;
+  position:relative;overflow:hidden;
+}
+.app-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04) 0%,transparent 60%);pointer-events:none;}
+.app-card-title{font-size:.78rem;font-weight:600;color:#fff;margin-bottom:4px;position:relative;}
+.app-card-sub{font-size:.7rem;color:var(--text3);margin-bottom:14px;position:relative;}
+
+.import-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--rim);}
+.import-item:last-of-type{border:none;}
+.import-left{display:flex;align-items:center;gap:10px;}
+.import-icon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.75rem;}
+.ii-a{background:rgba(255,255,255,.1);}
+.ii-b{background:rgba(255,255,255,.07);}
+.ii-c{background:rgba(255,255,255,.05);}
+.import-name{font-size:.75rem;font-weight:500;color:#fff;}
+.import-size{font-size:.65rem;color:var(--text3);}
+.import-action{font-size:.68rem;color:var(--text3);padding:4px 10px;border:1px solid var(--rim);border-radius:4px;background:rgba(255,255,255,.03);}
+.app-card-btn{margin-top:12px;font-size:.72rem;color:var(--text3);padding:7px 14px;border:1px solid var(--rim);border-radius:6px;background:rgba(255,255,255,.03);cursor:none;width:100%;text-align:center;font-family:inherit;}
+
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:8px;}
+.bar{flex:1;border-radius:3px 3px 0 0;background:rgba(255,255,255,.1);transition:background .3s;min-height:6px;}
+.bar.hi{background:rgba(255,255,255,.45);}
+.bar-labels{display:flex;justify-content:space-between;margin-top:6px;}
+.bar-lbl{font-size:.6rem;color:var(--text3);flex:1;text-align:center;}
+
+/* ═══════════ SECTION COMMONS ═══════════ */
+.S{padding:100px 48px;position:relative;z-index:2;}
+.Si{max-width:1160px;margin:0 auto;}
+.sr{opacity:0;transform:translateY(22px);transition:opacity .75s cubic-bezier(.23,1,.32,1),transform .75s cubic-bezier(.23,1,.32,1);}
+.sr.on{opacity:1;transform:none;}
+.d1{transition-delay:.07s;}.d2{transition-delay:.14s;}.d3{transition-delay:.21s;}
+
+/* ═══════════ LOGO TICKER ═══════════ */
+.logos-sec{padding:40px 0;border-top:1px solid var(--rim);border-bottom:1px solid var(--rim);position:relative;z-index:2;overflow:hidden;background:rgba(255,255,255,.01);}
+.logos-label{text-align:center;font-size:.78rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:24px;}
+.logos-track{display:flex;gap:0;animation:ticker 26s linear infinite;width:max-content;}
+.logo-item{display:inline-flex;align-items:center;gap:7px;padding:0 36px;font-size:.85rem;font-weight:500;color:var(--text3);white-space:nowrap;}
+.logo-item svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;}
+@keyframes ticker{to{transform:translateX(-50%);}}
+
+/* ═══════════ VIDEO SECTION ═══════════ */
+.video-sec{padding:100px 48px;position:relative;z-index:2;}
+.video-frame-wrap{position:relative;}
+.video-frame{
+  position:relative;border-radius:20px;overflow:hidden;
+  border:1px solid var(--rim);
+  background:var(--bg2);
+  box-shadow:0 0 80px rgba(100,80,255,.06),0 40px 100px rgba(0,0,0,.6);
+}
+.video-inner{position:relative;}
+.video-inner video{width:100%;display:block;border-radius:16px 16px 0 0;}
+.video-overlay-bar{
+  position:absolute;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;
+  background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.4) 60%,transparent 100%);
+  border-radius:0 0 16px 16px;
+}
+.vob-left{display:flex;align-items:center;gap:10px;}
+.vob-right{display:flex;align-items:center;gap:8px;}
+.vob-btn{
+  width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.1);
+  backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .2s;
+}
+.vob-btn:hover{background:rgba(255,255,255,.2);}
+.vob-title{font-size:.78rem;color:rgba(255,255,255,.7);font-weight:400;}
+.vob-badge{font-size:.62rem;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:4px;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);color:#fff;border:1px solid rgba(255,255,255,.2);}
+.video-glow{position:absolute;inset:-1px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.05) 0%,transparent 50%,rgba(255,255,255,.02) 100%);pointer-events:none;}
+
+.video-stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--rim);border-top:none;
+  border-radius:0 0 20px 20px;overflow:hidden;
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(16px);
+}
+.vstat{padding:24px 28px;display:flex;flex-direction:column;gap:4px;}
+.vstat:not(:last-child){border-right:1px solid var(--rim);}
+.vstat-num{font-size:1.5rem;font-weight:800;color:#fff;letter-spacing:-.04em;}
+.vstat-lbl{font-size:.75rem;color:var(--text3);font-weight:300;}
+
+/* ═══════════ BENTO ═══════════ */
+.bento-sec{padding:100px 48px;position:relative;z-index:2;}
+.bento-inner{max-width:1160px;margin:0 auto;}
+.bento-top{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;}
+.bento-bot{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+
+.bc{
+  background:rgba(255,255,255,.035);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:var(--rc2);padding:28px;position:relative;overflow:hidden;
+  transition:border-color .3s,background .3s;
+}
+.bc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.07) 0%,transparent 55%);pointer-events:none;border-radius:inherit;}
+.bc:hover{border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.05);}
+.bc-title{font-size:.95rem;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:-.01em;position:relative;}
+.bc-sub{font-size:.82rem;color:var(--text2);line-height:1.6;font-weight:300;position:relative;}
+
+.bc-balance{display:flex;flex-direction:column;}
+.balance-amount{font-size:1.8rem;font-weight:700;color:#fff;letter-spacing:-.04em;margin:16px 0 12px;}
+.bal-progress{display:flex;align-items:center;gap:6px;margin-bottom:14px;}
+.bal-step{flex:1;height:5px;border-radius:3px;background:var(--rim);}
+.bal-step.fill{background:rgba(255,255,255,.5);}
+.bal-step.fill2{background:rgba(255,255,255,.22);}
+.bal-stats{display:flex;justify-content:space-between;}
+.bal-stat{font-size:.7rem;color:var(--text3);}
+.bal-stat span{color:rgba(255,255,255,.6);display:block;font-size:.82rem;font-weight:600;}
+
+.bc-users{display:flex;flex-direction:column;}
+.users-total{font-size:1.4rem;font-weight:700;color:#fff;letter-spacing:-.03em;margin:10px 0 4px;}
+.users-change{font-size:.72rem;color:var(--text3);margin-bottom:10px;}
+.users-chart{height:60px;width:100%;margin-top:8px;}
+.users-chart svg{width:100%;height:100%;}
+
+.bc-funnel{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.funnel-wrap{width:90px;height:90px;margin:16px auto 12px;position:relative;display:flex;align-items:center;justify-content:center;}
+.funnel-shape{width:80px;height:80px;position:relative;clip-path:polygon(0% 0%,100% 0%,70% 100%,30% 100%);background:linear-gradient(180deg,rgba(255,255,255,.25) 0%,rgba(255,255,255,.07) 100%);}
+.funnel-icon{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:30px;height:30px;background:rgba(255,255,255,.08);border:1px solid var(--rim2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;}
+
+.menu-list{display:flex;flex-direction:column;gap:0;margin-top:12px;}
+.menu-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rim);font-size:.82rem;color:var(--text2);cursor:none;transition:color .2s;}
+.menu-item:last-child{border:none;}
+.menu-item:hover{color:#fff;}
+.menu-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);flex-shrink:0;}
+.menu-item.active-item .menu-dot{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6);}
+.menu-item.active-item{color:#fff;}
+.sparkle-wrap{position:absolute;right:16px;bottom:16px;display:flex;gap:-4px;}
+.sparkle{color:rgba(255,255,255,.5);font-size:1.1rem;}
+
+.bc-create{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));}
+
+/* ═══════════ FEATURES ═══════════ */
+.feat-sec{padding:100px 48px;border-top:1px solid var(--rim);position:relative;z-index:2;}
+.feat-inner{max-width:1160px;margin:0 auto;}
+.feat-head{text-align:center;margin-bottom:72px;}
+.feat-head h2{font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:12px;}
+.feat-head p{font-size:.9rem;color:var(--text2);max-width:500px;margin:0 auto;line-height:1.65;font-weight:300;}
+
+.feat-row{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-bottom:100px;}
+.feat-row:last-child{margin-bottom:0;}
+.feat-row.rev .feat-text{order:2;}
+.feat-row.rev .feat-visual{order:1;}
+.feat-text h3{font-size:clamp(1.5rem,2.5vw,2rem);font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:14px;line-height:1.2;}
+.feat-text p{font-size:.9rem;color:var(--text2);line-height:1.7;max-width:380px;margin-bottom:28px;font-weight:300;}
+.feat-see-link{display:inline-flex;align-items:center;gap:6px;font-size:.83rem;font-weight:500;color:var(--text2);text-decoration:none;padding:10px 20px;border:1px solid var(--rim);border-radius:8px;background:rgba(255,255,255,.04);backdrop-filter:blur(8px);transition:all .25s;margin-bottom:24px;}
+.feat-see-link:hover{color:#fff;border-color:var(--rim2);background:rgba(255,255,255,.08);}
+.feat-checklist{display:flex;flex-direction:column;gap:10px;}
+.fci{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--text2);font-weight:300;}
+.fci::before{content:'';width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.08);border:1px solid var(--rim2);flex-shrink:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l2.5 2.5 5.5-5' stroke='rgba(255,255,255,.6)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");}
+
+.feat-visual{
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--rim);
+  border-radius:var(--rc2);overflow:hidden;aspect-ratio:4/3;
+  display:flex;flex-direction:column;position:relative;
+  transition:border-color .3s;
+}
+.feat-visual:hover{border-color:var(--rim2);}
+.feat-visual::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.05) 0%,transparent 55%);pointer-events:none;}
+.feat-visual-header{padding:14px 18px;border-bottom:1px solid var(--rim);display:flex;align-items:center;gap:10px;}
+.fvh-icon{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:.75rem;}
+.fvh-text h4{font-size:.8rem;font-weight:600;color:#fff;}
+.fvh-text p{font-size:.7rem;color:var(--text3);}
+.feat-visual-body{padding:18px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;position:relative;}
+.glow-card{
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--rim2);
+  border-radius:12px;padding:16px;position:relative;overflow:hidden;
+}
+.glow-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 60%);pointer-events:none;}
+.glow-num{font-size:1.4rem;font-weight:700;color:#fff;letter-spacing:-.03em;margin-bottom:4px;}
+.glow-lbl{font-size:.72rem;color:var(--text3);}
+.glow-bar-row{display:flex;gap:3px;align-items:flex-end;margin-top:12px;height:50px;}
+.gb{width:100%;border-radius:2px 2px 0 0;background:rgba(255,255,255,.12);}
+.gb.hi{background:rgba(255,255,255,.5);}
+
+/* ═══════════ PRICING — NEW PREMIUM GLASS ═══════════ */
+.pricing-sec{padding:100px 48px;border-top:1px solid var(--rim);position:relative;z-index:2;}
+.pricing-inner{max-width:1200px;margin:0 auto;}
+.pricing-head{text-align:center;margin-bottom:20px;}
+.pricing-bg-num{text-align:center;font-size:clamp(4rem,12vw,10rem);font-weight:900;color:rgba(255,255,255,.025);letter-spacing:-.06em;line-height:1;margin-bottom:-20px;user-select:none;pointer-events:none;}
+.pricing-head h2{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:12px;}
+.pricing-head p{font-size:.9rem;color:var(--text2);max-width:480px;margin:0 auto;line-height:1.65;font-weight:300;}
+
+/* Tab toggle for pricing */
+.pricing-tab-wrap{display:flex;justify-content:center;margin:40px 0 56px;}
+.pricing-tab-group{
+  display:flex;
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--rim);
+  border-radius:12px;padding:4px;gap:4px;
+}
+.pricing-tab-btn{
+  padding:9px 28px;font-family:'Outfit',sans-serif;font-size:.85rem;font-weight:500;
+  border:none;border-radius:9px;cursor:pointer;
+  background:transparent;color:var(--text2);transition:all .2s;
+}
+.pricing-tab-btn.on{
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(12px);
+  color:#fff;border:1px solid rgba(255,255,255,.18);
+}
+
+/* Pricing grid */
+.pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;border:1px solid var(--rim);}
+.pc{
+  background:rgba(5,5,7,.85);
+  backdrop-filter:blur(24px);
+  padding:40px 32px;
+  display:flex;flex-direction:column;
+  transition:background .3s;
+  position:relative;overflow:hidden;
+}
+.pc::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04) 0%,transparent 55%);pointer-events:none;}
+.pc:hover{background:rgba(255,255,255,.03);}
+.pc.pop{background:rgba(255,255,255,.06);}
+.pc.pop::before{background:linear-gradient(135deg,rgba(255,255,255,.09) 0%,transparent 55%);}
+
+.pc-badge{display:inline-flex;font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:4px 10px;border:1px solid var(--rim);border-radius:4px;background:rgba(255,255,255,.05);margin-bottom:12px;width:fit-content;}
+.pc.pop .pc-badge{color:rgba(200,190,255,.8);border-color:rgba(160,150,255,.25);background:rgba(120,100,255,.12);}
+
+.pc-tier{font-size:.78rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;position:relative;}
+.pc-price{font-size:2.8rem;font-weight:800;color:#fff;letter-spacing:-.05em;line-height:1;margin-bottom:4px;position:relative;}
+.pc-price sub{font-size:1.2rem;vertical-align:baseline;letter-spacing:-.01em;}
+.pc-price-note{font-size:.75rem;color:var(--text3);margin-bottom:6px;position:relative;}
+.pc-name{font-size:.98rem;font-weight:600;color:#fff;margin-bottom:10px;font-style:italic;position:relative;}
+.pc-desc{font-size:.83rem;color:var(--text2);line-height:1.6;margin-bottom:28px;font-weight:300;flex:1;position:relative;}
+.pc-delivery{font-size:.72rem;color:var(--text3);margin-bottom:20px;position:relative;letter-spacing:.02em;}
+
+.pc-btn{
+  display:block;text-align:center;padding:13px;
+  font-size:.82rem;font-weight:500;letter-spacing:.01em;
+  border-radius:10px;text-decoration:none;transition:all .25s;
+  margin-bottom:32px;position:relative;font-family:'Outfit',sans-serif;cursor:pointer;
+  backdrop-filter:blur(8px);
+}
+.pc-btn-dark{background:rgba(255,255,255,.05);color:var(--text2);border:1px solid var(--rim);}
+.pc-btn-dark:hover{background:rgba(255,255,255,.1);color:#fff;border-color:var(--rim2);}
+.pc-btn-pop{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);}
+.pc-btn-pop:hover{background:rgba(255,255,255,.2);}
+
+.pc-features{list-style:none;display:flex;flex-direction:column;gap:11px;position:relative;}
+.pc-features li{display:flex;align-items:flex-start;gap:10px;font-size:.83rem;color:var(--text2);font-weight:300;line-height:1.5;}
+.pc-features li::before{content:'';width:15px;height:15px;border-radius:4px;background:rgba(255,255,255,.07);flex-shrink:0;margin-top:1px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M3 7.5l3 3 6-6' stroke='rgba(255,255,255,.55)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");}
+.pc-features li .star{color:rgba(255,205,60,.8);font-size:.75rem;margin-left:3px;}
+
+/* Retainer card */
+.retainer-wrap{margin-top:16px;}
+.retainer-card{
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:18px;padding:40px 48px;
+  display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;
+  position:relative;overflow:hidden;
+  transition:border-color .3s;
+}
+.retainer-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06) 0%,transparent 55%);pointer-events:none;}
+.retainer-card:hover{border-color:rgba(255,255,255,.2);}
+.ret-tag{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px;position:relative;}
+.ret-title{font-size:1.5rem;font-weight:600;margin-bottom:10px;position:relative;}
+.ret-desc{font-size:.87rem;color:var(--text2);max-width:480px;line-height:1.65;position:relative;}
+.ret-right{display:flex;flex-direction:column;align-items:flex-end;gap:16px;position:relative;}
+.ret-price{font-size:2rem;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:-.04em;}
+.ret-price small{display:block;font-size:.8rem;color:var(--text3);margin-top:4px;font-weight:300;letter-spacing:.02em;}
+
+/* Automation section */
+.automation-sec{padding:100px 48px;border-top:1px solid var(--rim);position:relative;z-index:2;}
+.auto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);border-radius:20px;overflow:hidden;border:1px solid var(--rim);}
+.auto-card{
+  background:rgba(5,5,7,.85);
+  backdrop-filter:blur(24px);
+  padding:36px 32px;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+  transition:background .3s;
+}
+.auto-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04) 0%,transparent 55%);pointer-events:none;}
+.auto-card:hover{background:rgba(255,255,255,.03);}
+.auto-card.pop{background:rgba(255,255,255,.06);}
+.auto-icon{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--rim);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:20px;position:relative;}
+.auto-card.pop .auto-icon{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2);}
+
+/* ═══════════ BLOG ═══════════ */
+.blog-sec{padding:100px 48px;border-top:1px solid var(--rim);position:relative;z-index:2;}
+.blog-inner{max-width:1160px;margin:0 auto;}
+.blog-head{text-align:center;margin-bottom:56px;}
+.blog-head h2{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:10px;}
+.blog-head p{font-size:.88rem;color:var(--text2);font-weight:300;}
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.blog-card{
+  border:1px solid var(--rim);border-radius:var(--rc2);overflow:hidden;
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(16px);
+  transition:border-color .3s;cursor:none;
+}
+.blog-card:hover{border-color:var(--rim2);}
+.blog-img{aspect-ratio:3/2;position:relative;overflow:hidden;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;}
+.blog-img-inner{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;}
+.bi-1{background:linear-gradient(135deg,#0d0d14,#1a1828);}
+.bi-2{background:linear-gradient(135deg,#0a0a12,#141422);}
+.bi-3{background:linear-gradient(135deg,#080810,#12121e);}
+.blog-shape{width:60%;height:60%;border-radius:40% 60% 60% 40% / 40% 40% 60% 60%;background:rgba(255,255,255,.07);}
+.blog-arrow{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);backdrop-filter:blur(8px);border:1px solid var(--rim);display:flex;align-items:center;justify-content:center;font-size:.75rem;color:rgba(255,255,255,.6);transition:all .25s;}
+.blog-card:hover .blog-arrow{background:rgba(255,255,255,.15);color:#fff;}
+.blog-overlay{position:absolute;bottom:0;left:0;right:0;padding:16px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);}
+.blog-overlay-title{font-size:.88rem;font-weight:600;color:#fff;margin-bottom:4px;}
+.blog-overlay-meta{font-size:.72rem;color:var(--text2);}
+.blog-body{padding:16px;}
+.blog-tag{font-size:.7rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;}
+.blog-title{font-size:.9rem;font-weight:600;color:#fff;margin-bottom:6px;line-height:1.4;}
+.blog-excerpt{font-size:.78rem;color:var(--text3);line-height:1.55;font-weight:300;}
+
+/* ═══════════ CTA SPLIT ═══════════ */
+.cta-sec{padding:0 48px 100px;position:relative;z-index:2;}
+.cta-grid{
+  max-width:1160px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1.4fr;gap:0;
+  border:1px solid var(--rim);border-radius:var(--rc2);overflow:hidden;
+}
+.cta-left{
+  padding:56px 48px;
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(24px);
+  display:flex;flex-direction:column;justify-content:center;
+  border-right:1px solid var(--rim);position:relative;overflow:hidden;
+}
+.cta-left::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.07) 0%,transparent 60%);pointer-events:none;}
+.cta-glow{position:absolute;bottom:-30%;left:10%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.05),transparent 70%);pointer-events:none;}
+.cta-left h2{font-size:clamp(1.5rem,2.5vw,2.2rem);font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:12px;line-height:1.2;position:relative;}
+.cta-left p{font-size:.87rem;color:var(--text2);line-height:1.65;max-width:300px;margin-bottom:28px;font-weight:300;position:relative;}
+
+/* Stapel credit in CTA */
+.cta-by{font-size:.72rem;color:var(--text3);margin-top:16px;position:relative;letter-spacing:.04em;}
+.cta-by strong{color:rgba(255,255,255,.4);}
+
+.cta-form{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;position:relative;}
+.cta-inp{padding:13px 16px;background:rgba(255,255,255,.05);backdrop-filter:blur(8px);border:1px solid var(--rim);border-radius:10px;color:#fff;font-size:.87rem;outline:none;font-family:inherit;transition:border-color .25s;}
+.cta-inp::placeholder{color:var(--text3);}
+.cta-inp:focus{border-color:var(--rim2);}
+.cta-submit{padding:13px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .25s;font-family:inherit;}
+.cta-submit:hover{background:rgba(255,255,255,.2);}
+
+.cta-right{background:rgba(255,255,255,.02);backdrop-filter:blur(20px);padding:0;overflow:hidden;}
+.cta-app{height:100%;display:flex;flex-direction:column;}
+.cta-app-nav{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--rim);background:rgba(255,255,255,.03);}
+.can-logo{font-size:.75rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px;}
+.can-logo svg{width:13px;height:13px;filter:drop-shadow(0 0 4px rgba(255,255,255,.4));}
+.can-links{display:flex;gap:4px;}
+.can-links a{font-size:.68rem;color:var(--text3);padding:4px 8px;border-radius:4px;text-decoration:none;transition:color .2s;}
+.can-links a:hover{color:var(--text2);}
+.cta-app-body{padding:16px;flex:1;}
+.can-title{font-size:.85rem;font-weight:700;color:#fff;margin-bottom:12px;}
+.can-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.can-card{background:rgba(255,255,255,.04);backdrop-filter:blur(8px);border:1px solid var(--rim);border-radius:8px;padding:12px 10px;}
+.can-card-lbl{font-size:.6rem;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;}
+.can-card-val{font-size:.95rem;font-weight:700;color:#fff;letter-spacing:-.02em;}
+.can-lower{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.can-table{background:rgba(255,255,255,.03);border:1px solid var(--rim);border-radius:8px;padding:10px;}
+.can-table-title{font-size:.7rem;font-weight:600;color:#fff;margin-bottom:8px;}
+.can-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--rim);}
+.can-row:last-child{border:none;}
+.can-row-left{display:flex;align-items:center;gap:7px;}
+.can-row-icon{width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:.6rem;}
+.can-row-name{font-size:.7rem;color:var(--text2);}
+.can-row-action{font-size:.62rem;color:var(--text3);padding:3px 8px;border:1px solid var(--rim);border-radius:3px;}
+.can-chart{background:rgba(255,255,255,.03);border:1px solid var(--rim);border-radius:8px;padding:10px;}
+.can-chart-title{font-size:.7rem;font-weight:600;color:#fff;margin-bottom:8px;}
+.can-bars{display:flex;align-items:flex-end;gap:3px;height:50px;}
+.cbar{flex:1;border-radius:2px 2px 0 0;background:rgba(255,255,255,.1);}
+.cbar.h{background:rgba(255,255,255,.45);}
+.cta-accent-line{height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);}
+
+/* ═══════════ FOOTER ═══════════ */
+footer{border-top:1px solid var(--rim);padding:64px 48px 36px;position:relative;z-index:2;background:rgba(255,255,255,.01);}
+.ft{max-width:1160px;margin:0 auto;}
+.ft-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:48px;padding-bottom:52px;border-bottom:1px solid var(--rim);margin-bottom:28px;}
+.ft-logo-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;text-decoration:none;}
+.ft-logo-img{width:24px;height:24px;filter:drop-shadow(0 0 8px rgba(255,255,255,.25));}
+.ft-logo-mark{font-size:.95rem;font-weight:800;color:#fff;letter-spacing:-.01em;}
+.ft-logo-by{font-size:.65rem;color:rgba(255,255,255,.28);font-weight:300;letter-spacing:.06em;margin-left:3px;}
+.ft-tagline{font-size:1rem;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.3;}
+.ft-desc{font-size:.82rem;color:var(--text3);line-height:1.65;max-width:240px;margin-bottom:20px;font-weight:300;}
+.ft-col h4{font-size:.75rem;font-weight:600;color:#fff;margin-bottom:18px;letter-spacing:.06em;text-transform:uppercase;}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.ft-col ul a{font-size:.83rem;color:var(--text3);text-decoration:none;transition:color .2s;font-weight:300;}
+.ft-col ul a:hover{color:rgba(255,255,255,.6);}
+.ft-bottom{display:flex;align-items:center;justify-content:space-between;}
+.ft-copy{font-size:.76rem;color:var(--text3);}
+.ft-stapel{font-size:.76rem;color:var(--text3);}
+.ft-stapel span{color:rgba(255,255,255,.4);}
+
+/* ═══════════ FLOATING VIDEO WIDGET ═══════════ */
+#floating-video{
+  position:fixed;
+  bottom:32px;
+  right:32px;
+  z-index:700;
+  width:320px;
+  border-radius:18px;
+  overflow:hidden;
+  background:rgba(8,8,14,.85);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05),0 0 40px rgba(100,80,255,.08);
+  transform:translateY(0);
+  transition:transform .4s cubic-bezier(.23,1,.32,1),opacity .4s,box-shadow .3s,width .3s,border-radius .3s;
+  opacity:0;
+  pointer-events:none;
+}
+#floating-video.fv-visible{
+  opacity:1;
+  pointer-events:auto;
+}
+#floating-video.fv-minimized{
+  width:64px;
+  border-radius:50%;
+  overflow:hidden;
+}
+#floating-video:hover{
+  box-shadow:0 32px 100px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1),0 0 60px rgba(100,80,255,.12);
+}
+
+/* Top bar of floating video */
+.fv-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;
+  background:rgba(255,255,255,.04);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.fv-bar-left{display:flex;align-items:center;gap:8px;}
+.fv-live-dot{width:6px;height:6px;border-radius:50%;background:#ff4444;animation:pulseDot 1.5s infinite;box-shadow:0 0 6px rgba(255,68,68,.6);}
+.fv-bar-title{font-size:.7rem;font-weight:600;color:rgba(255,255,255,.7);letter-spacing:.02em;}
+.fv-bar-right{display:flex;align-items:center;gap:6px;}
+
+.fv-ctrl-btn{
+  width:24px;height:24px;border-radius:6px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .2s;color:rgba(255,255,255,.6);
+  font-size:.6rem;
+}
+.fv-ctrl-btn:hover{background:rgba(255,255,255,.15);color:#fff;}
+
+/* Video container */
+.fv-video-wrap{
+  position:relative;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  background:#000;
+}
+.fv-video-wrap video{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.fv-video-overlay{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:8px 12px;
+  background:linear-gradient(0deg,rgba(0,0,0,.8),transparent);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.fv-play-btn{
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .2s;
+}
+.fv-play-btn:hover{background:rgba(255,255,255,.3);}
+.fv-fullscreen-btn{
+  width:22px;height:22px;border-radius:5px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .2s;
+}
+.fv-fullscreen-btn:hover{background:rgba(255,255,255,.2);}
+
+/* Minimized state thumb */
+#floating-video.fv-minimized .fv-bar,
+#floating-video.fv-minimized .fv-video-overlay{display:none;}
+#floating-video.fv-minimized .fv-video-wrap{aspect-ratio:1;}
+#floating-video.fv-minimized .fv-video-wrap video{object-fit:cover;}
+
+/* Drag handle visual cue */
+.fv-drag-hint{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  cursor:grab;z-index:1;pointer-events:none;
+}
+
+@media(max-width:900px){
+  .bento-top,.bento-bot,.pc-grid,.auto-grid,.blog-grid,.feat-row{grid-template-columns:1fr;}
+  .feat-row.rev .feat-text,.feat-row.rev .feat-visual{order:unset;}
+  .cta-grid{grid-template-columns:1fr;}
+  .cta-right{display:none;}
+  .ft-top{grid-template-columns:1fr 1fr;gap:32px;}
+  .stat-cards{grid-template-columns:repeat(2,1fr);}
+  .app-lower{grid-template-columns:1fr;}
+  .video-stats-row{grid-template-columns:repeat(2,1fr);}
+  .retainer-card{flex-direction:column;align-items:flex-start;}
+  .ret-right{align-items:flex-start;}
+}
+@media(max-width:600px){
+  nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  .hero{padding:120px 20px 0;}
+  .S,.feat-sec,.pricing-sec,.blog-sec,.bento-sec,.cta-sec,.logos-sec,.video-sec,.automation-sec{padding-left:20px;padding-right:20px;}
+  .ft-top{grid-template-columns:1fr;}
+  footer{padding:48px 20px 28px;}
+  .pricing-tab-group{flex-wrap:wrap;}
+}
+
+/* ═══════════════════════════════════════════
+   IMMERSIVE REVEAL ANIMATIONS
+═══════════════════════════════════════════ */
+
+/* Clip-path curtain reveal */
+.reveal-curtain {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1s cubic-bezier(.77,0,.18,1);
+}
+.reveal-curtain.on { clip-path: inset(0 0% 0 0); }
+
+/* Split text reveal — each word slides up */
+.split-word {
+  overflow: hidden;
+  display: inline-block;
+}
+.split-word span {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  transition: transform .8s cubic-bezier(.23,1,.32,1), opacity .6s ease;
+}
+.split-word.on span { transform: translateY(0); opacity: 1; }
+
+/* Blur-in reveal */
+.reveal-blur {
+  filter: blur(16px);
+  opacity: 0;
+  transform: scale(1.04);
+  transition: filter 1.1s ease, opacity 1.1s ease, transform 1.1s ease;
+}
+.reveal-blur.on { filter: blur(0); opacity: 1; transform: scale(1); }
+
+/* Slide-from-left */
+.reveal-left {
+  opacity: 0; transform: translateX(-60px);
+  transition: opacity .9s cubic-bezier(.23,1,.32,1), transform .9s cubic-bezier(.23,1,.32,1);
+}
+.reveal-left.on { opacity: 1; transform: none; }
+
+/* Slide-from-right */
+.reveal-right {
+  opacity: 0; transform: translateX(60px);
+  transition: opacity .9s cubic-bezier(.23,1,.32,1), transform .9s cubic-bezier(.23,1,.32,1);
+}
+.reveal-right.on { opacity: 1; transform: none; }
+
+/* Scale-in */
+.reveal-scale {
+  opacity: 0; transform: scale(.88);
+  transition: opacity .8s ease, transform .8s cubic-bezier(.23,1,.32,1);
+}
+.reveal-scale.on { opacity: 1; transform: scale(1); }
+
+/* Stagger children */
+.stagger-children > * {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity .7s ease, transform .7s cubic-bezier(.23,1,.32,1);
+}
+.stagger-children.on > *:nth-child(1){opacity:1;transform:none;transition-delay:.0s;}
+.stagger-children.on > *:nth-child(2){opacity:1;transform:none;transition-delay:.1s;}
+.stagger-children.on > *:nth-child(3){opacity:1;transform:none;transition-delay:.2s;}
+.stagger-children.on > *:nth-child(4){opacity:1;transform:none;transition-delay:.3s;}
+.stagger-children.on > *:nth-child(5){opacity:1;transform:none;transition-delay:.4s;}
+
+/* Glitch text reveal on section headers */
+@keyframes glitch1 {
+  0%,100%{clip-path:inset(0 0 98% 0);transform:translate(-2px,0);}
+  25%{clip-path:inset(30% 0 50% 0);transform:translate(2px,0);}
+  50%{clip-path:inset(60% 0 20% 0);transform:translate(-1px,0);}
+  75%{clip-path:inset(80% 0 5% 0);transform:translate(1px,0);}
+}
+@keyframes glitch2 {
+  0%,100%{clip-path:inset(80% 0 0 0);transform:translate(2px,0);}
+  25%{clip-path:inset(40% 0 40% 0);transform:translate(-2px,0);}
+  50%{clip-path:inset(5% 0 75% 0);transform:translate(1px,0);}
+  75%{clip-path:inset(20% 0 60% 0);transform:translate(-1px,0);}
+}
+.glitch-title {
+  position: relative;
+}
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.glitch-title.glitch-active::before {
+  color: rgba(120,100,255,.8);
+  animation: glitch1 .4s steps(1) forwards;
+  opacity: 1;
+}
+.glitch-title.glitch-active::after {
+  color: rgba(255,255,255,.6);
+  animation: glitch2 .4s steps(1) .05s forwards;
+  opacity: 1;
+}
+
+/* Horizontal scroll parallax strip */
+.parallax-strip {
+  overflow: hidden;
+  padding: 12px 0;
+}
+.parallax-inner {
+  display: flex;
+  gap: 0;
+  will-change: transform;
+}
+
+/* ═══════════════════════════════════════════
+   3D SLIDER SECTION
+═══════════════════════════════════════════ */
+.slider-sec {
+  padding: 120px 48px;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+.slider-sec .Si { max-width: 1160px; margin: 0 auto; }
+
+.slider-head {
+  text-align: center;
+  margin-bottom: 80px;
+}
+.slider-head h2 {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.slider-head p {
+  font-size: .95rem;
+  color: var(--text2);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+.slider-stage {
+  perspective: 1200px;
+  width: 100%;
+  height: 480px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .8s cubic-bezier(.23,1,.32,1);
+}
+
+.slide-card {
+  position: absolute;
+  width: 340px;
+  height: 420px;
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all .8s cubic-bezier(.23,1,.32,1);
+  transform-style: preserve-3d;
+  top: 50%; left: 50%;
+  margin: -210px 0 0 -170px;
+  border: 1px solid var(--rim2);
+  background: var(--bg2);
+}
+
+/* Active card */
+.slide-card.active {
+  transform: translateX(0) translateZ(120px) scale(1);
+  z-index: 10;
+  border-color: var(--rim3);
+  box-shadow: 0 40px 100px rgba(0,0,0,.6), 0 0 60px rgba(120,100,255,.12);
+}
+/* Left card */
+.slide-card.left1 {
+  transform: translateX(-360px) translateZ(-30px) rotateY(20deg) scale(.88);
+  z-index: 8;
+  filter: brightness(.6);
+}
+.slide-card.left2 {
+  transform: translateX(-620px) translateZ(-120px) rotateY(28deg) scale(.72);
+  z-index: 6;
+  filter: brightness(.35);
+}
+/* Right card */
+.slide-card.right1 {
+  transform: translateX(360px) translateZ(-30px) rotateY(-20deg) scale(.88);
+  z-index: 8;
+  filter: brightness(.6);
+}
+.slide-card.right2 {
+  transform: translateX(620px) translateZ(-120px) rotateY(-28deg) scale(.72);
+  z-index: 6;
+  filter: brightness(.35);
+}
+.slide-card.hidden {
+  transform: translateX(0) translateZ(-300px) scale(.4);
+  opacity: 0;
+  z-index: 1;
+}
+
+.slide-img {
+  width: 100%; height: 55%;
+  object-fit: cover;
+  display: block;
+}
+.slide-img-placeholder {
+  width: 100%; height: 55%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+  position: relative; overflow: hidden;
+}
+.slide-body {
+  padding: 22px 24px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.slide-tag {
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.slide-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+.slide-desc {
+  font-size: .8rem;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.slide-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .72rem; font-weight: 500;
+  padding: 5px 12px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid var(--rim);
+  border-radius: var(--r);
+  color: var(--text2);
+  width: fit-content;
+  margin-top: 4px;
+}
+
+.slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 48px;
+}
+.slider-btn {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--rim2);
+  color: rgba(255,255,255,.6);
+  font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .25s;
+  backdrop-filter: blur(12px);
+}
+.slider-btn:hover {
+  background: rgba(255,255,255,.13);
+  border-color: var(--rim3);
+  color: #fff;
+  transform: scale(1.08);
+}
+.slider-dots {
+  display: flex; gap: 8px; align-items: center;
+}
+.slider-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  transition: all .3s;
+  cursor: pointer;
+}
+.slider-dot.on {
+  background: #fff;
+  width: 22px;
+  border-radius: 3px;
+}
+
+/* ═══════════════════════════════════════════
+   EXPLODING OBJECT SECTION
+═══════════════════════════════════════════ */
+.explode-sec {
+  padding: 120px 48px;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+.explode-sec .Si { max-width: 1160px; margin: 0 auto; }
+
+.explode-head {
+  text-align: center;
+  margin-bottom: 100px;
+}
+.explode-head h2 {
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.explode-head p {
+  font-size: .95rem; color: var(--text2);
+  max-width: 480px; margin: 0 auto; line-height: 1.7;
+}
+
+.explode-stage {
+  position: relative;
+  width: 100%; max-width: 800px;
+  margin: 0 auto;
+  height: 600px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* The central "device" object */
+.explode-core {
+  position: relative;
+  width: 220px; height: 220px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.explode-core-inner {
+  width: 100%; height: 100%;
+  border-radius: 32px;
+  background: linear-gradient(145deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.04) 100%);
+  border: 1px solid rgba(255,255,255,.18);
+  backdrop-filter: blur(20px);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 12px;
+  position: relative; overflow: hidden;
+  transition: transform .5s cubic-bezier(.23,1,.32,1), box-shadow .5s ease;
+  box-shadow: 0 20px 80px rgba(100,80,255,.08), 0 0 0 1px rgba(255,255,255,.06);
+}
+.explode-core-inner::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.1) 0%, transparent 60%);
+  border-radius: inherit;
+}
+
+.explode-core:hover .explode-core-inner {
+  transform: scale(1.04);
+  box-shadow: 0 30px 100px rgba(100,80,255,.2), 0 0 0 1px rgba(255,255,255,.12);
+}
+
+.explode-logo {
+  width: 64px; height: 64px;
+  filter: drop-shadow(0 0 20px rgba(255,255,255,.4));
+  position: relative; z-index: 1;
+}
+.explode-core-label {
+  font-size: .78rem; font-weight: 600;
+  color: rgba(255,255,255,.7);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  position: relative; z-index: 1;
+}
+.explode-pulse-ring {
+  position: absolute; inset: -1px;
+  border-radius: 33px;
+  border: 1px solid rgba(120,100,255,.4);
+  animation: explodePulse 2.5s ease-in-out infinite;
+}
+.explode-pulse-ring2 {
+  animation-delay: .8s;
+  inset: -12px;
+  border-radius: 44px;
+  border-color: rgba(120,100,255,.15);
+}
+@keyframes explodePulse {
+  0%,100%{opacity:1;transform:scale(1);}
+  50%{opacity:.3;transform:scale(1.05);}
+}
+
+/* The floating info panels that explode out */
+.explode-panel {
+  position: absolute;
+  width: 190px;
+  background: rgba(12,12,18,.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  padding: 18px 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .7s cubic-bezier(.23,1,.32,1);
+  box-shadow: 0 16px 60px rgba(0,0,0,.6);
+}
+.explode-panel::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.06) 0%, transparent 60%);
+  border-radius: inherit; pointer-events: none;
+}
+
+/* Connector line SVG */
+.explode-lines {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.explode-lines line {
+  stroke: rgba(255,255,255,.12);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+/* Exploded state */
+.explode-stage.exploded .explode-panel {
+  opacity: 1;
+  pointer-events: auto;
+}
+.explode-stage.exploded .explode-lines line { opacity: 1; }
+
+/* Panel positions (initial = center, exploded = spread) */
+.ep-1 { top: 0; left: 0; transform: translate(110px, 110px); }
+.ep-2 { top: 0; right: 0; transform: translate(-110px, 110px); }
+.ep-3 { bottom: 0; left: 0; transform: translate(110px, -110px); }
+.ep-4 { bottom: 0; right: 0; transform: translate(-110px, -110px); }
+.ep-5 { top: 50%; left: -10px; transform: translate(0, -50%) translateX(110px); }
+.ep-6 { top: 50%; right: -10px; transform: translate(0, -50%) translateX(-110px); }
+
+.explode-stage.exploded .ep-1 { transform: translate(0, 0); }
+.explode-stage.exploded .ep-2 { transform: translate(0, 0); }
+.explode-stage.exploded .ep-3 { transform: translate(0, 0); }
+.explode-stage.exploded .ep-4 { transform: translate(0, 0); }
+.explode-stage.exploded .ep-5 { transform: translate(0, -50%); }
+.explode-stage.exploded .ep-6 { transform: translate(0, -50%); }
+
+/* Stagger each panel's animation */
+.explode-stage.exploded .ep-1{transition-delay:.05s;}
+.explode-stage.exploded .ep-2{transition-delay:.1s;}
+.explode-stage.exploded .ep-3{transition-delay:.15s;}
+.explode-stage.exploded .ep-4{transition-delay:.2s;}
+.explode-stage.exploded .ep-5{transition-delay:.08s;}
+.explode-stage.exploded .ep-6{transition-delay:.12s;}
+
+.ep-icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid var(--rim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+.ep-title {
+  font-size: .8rem; font-weight: 700;
+  color: #fff; margin-bottom: 5px;
+  letter-spacing: -.01em;
+}
+.ep-desc {
+  font-size: .7rem; color: var(--text3);
+  line-height: 1.5;
+}
+.ep-stat {
+  margin-top: 10px;
+  font-size: 1.1rem; font-weight: 700;
+  color: #fff; letter-spacing: -.03em;
+}
+.ep-stat-lbl {
+  font-size: .65rem; color: var(--text3);
+  letter-spacing: .04em;
+}
+
+.explode-trigger-hint {
+  text-align: center;
+  margin-top: 48px;
+  font-size: .8rem;
+  color: var(--text3);
+  letter-spacing: .04em;
+}
+.explode-trigger-hint span {
+  display: inline-block;
+  padding: 8px 20px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--rim);
+  border-radius: var(--r);
+  transition: all .3s;
+  cursor: pointer;
+}
+.explode-trigger-hint span:hover {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+
+/* Particle burst on explode */
+@keyframes particleBurst {
+  0%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1);}
+  100%{opacity:0;transform:translate(calc(var(--dx)*4),calc(var(--dy)*4)) scale(0);}
+}
+.burst-particle {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.6);
+  pointer-events: none;
+  z-index: 20;
+}
+.burst-particle.fire {
+  animation: particleBurst .8s cubic-bezier(.23,1,.32,1) forwards;
+}
+
+@media(max-width:900px){
+  .slider-stage{height:360px;}
+  .slide-card{width:260px;height:340px;margin:-170px 0 0 -130px;}
+  .slide-card.left1{transform:translateX(-280px) translateZ(-30px) rotateY(20deg) scale(.88);}
+  .slide-card.right1{transform:translateX(280px) translateZ(-30px) rotateY(-20deg) scale(.88);}
+  .slide-card.left2,.slide-card.right2{display:none;}
+  .explode-stage{height:800px;}
+  .ep-1,.ep-2,.ep-3,.ep-4{position:relative;top:auto;left:auto;right:auto;bottom:auto;}
+  .slider-sec,.explode-sec{padding:80px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- AMBIENT ORBS -->
+<div class="orb-wrap">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- SPLASH -->
+<div id="intro-splash">
+  <div class="splash-logo-wrap">
+    <div class="splash-mark">
+      <div class="splash-ring"></div>
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Zyric logo: two arrow clusters pointing inward (left arrows + right arrows meeting) -->
+        <!-- Left group: two arrows pointing right-toward-center -->
+        <path d="M8 38 L38 55 L8 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- Right group: two arrows pointing left-toward-center -->
+        <path d="M92 38 L62 55 L92 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- Center vertical bar -->
+        <rect x="46" y="20" width="9" height="60" rx="4.5" fill="white"/>
+      </svg>
+    </div>
+    <div class="splash-brand">Zyric</div>
+    <div class="splash-by">by <em>Stapel</em></div>
+    <div class="splash-loader">
+      <div class="splash-loader-bar"></div>
+    </div>
+  </div>
+</div>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#home" class="nav-logo">
+    <svg class="nav-logo-img" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 38 L38 55 L8 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M92 38 L62 55 L92 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <rect x="46" y="20" width="9" height="60" rx="4.5" fill="white"/>
+    </svg>
+    <span class="nav-logo-text">Zyric<sup>™</sup></span>
+    <span class="nav-logo-by">by Stapel</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#automation">Automation</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#showcase">Showcase</a></li>
+    <li><a href="#platform">Platform</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book a Demo →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="planet-wrap">
+    <div class="planet-body"></div>
+    <div class="planet-rim"></div>
+    <div class="planet-glow"></div>
+    <div class="planet-hi"></div>
+  </div>
+
+  <div class="hero-badges">
+    <span class="badge badge-filled"><span class="badge-dot"></span>AI Automation</span>
+    <span class="badge badge-outline">New Update v2.1 ✦</span>
+  </div>
+
+  <h1 class="hero-h1">Intelligent Solutions<br><span class="grad">Powered by AI.</span></h1>
+  <p class="hero-sub">Gain clarity and harness the power of your data with Zyric. Our intuitive platform provides real-time AI automation built for ambitious teams.</p>
+
+  <div class="hero-btns">
+    <a href="#features" class="btn-outline">Read More ›</a>
+    <a href="#contact" class="btn-filled">Book a Demo →</a>
+  </div>
+
+  <!-- Dashboard peek -->
+  <div class="dash-peek">
+    <div class="app-frame" style="position:relative;">
+      <div class="app-nav">
+        <span class="app-nav-logo">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 38 L38 55 L8 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M92 38 L62 55 L92 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="46" y="20" width="9" height="60" rx="4.5" fill="white"/></svg>
+          ZYRIC
+        </span>
+        <div class="app-nav-links">
+          <a href="#"><span class="anl-icon">▲</span> Analytics</a>
+          <a href="#"><span class="anl-icon">◎</span> Projects</a>
+          <a href="#"><span class="anl-icon">⊕</span> Customers</a>
+          <a href="#"><span class="anl-icon">◈</span> Campaigns</a>
+          <a href="#"><span class="anl-icon">⚙</span> Settings</a>
+        </div>
+        <div class="app-nav-right">
+          <span class="app-bell">🔔</span>
+          <div class="app-av">ZR</div>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="app-title-row">
+          <span class="app-title">Dashboard</span>
+          <span class="app-invite">⊕ Invite users</span>
+        </div>
+        <div class="stat-cards">
+          <div class="sc"><div class="sc-top"><span class="sc-label">Total Users</span><span class="sc-change">↑ all time</span></div><div class="sc-val">72,038</div><div class="sc-spark"><svg viewBox="0 0 80 28" fill="none"><polyline points="0,22 10,18 20,20 30,12 40,16 50,8 60,14 70,6 80,10" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+          <div class="sc"><div class="sc-top"><span class="sc-label">Revenue</span><span class="sc-change">↑ all time</span></div><div class="sc-val">$9.4k</div><div class="sc-spark"><svg viewBox="0 0 80 28" fill="none"><polyline points="0,20 10,16 20,18 30,10 40,14 50,6 60,12 70,4 80,8" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+          <div class="sc"><div class="sc-top"><span class="sc-label">Net Automation</span><span class="sc-change">↑ all time</span></div><div class="sc-val">58.8%</div><div class="sc-spark"><svg viewBox="0 0 80 28" fill="none"><polyline points="0,18 10,22 20,14 30,16 40,8 50,12 60,6 70,10 80,4" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+          <div class="sc"><div class="sc-top"><span class="sc-label">Campaigns</span><span class="sc-change">↑ all time</span></div><div class="sc-val">$12.1k</div><div class="sc-spark"><svg viewBox="0 0 80 28" fill="none"><polyline points="0,24 10,20 20,22 30,14 40,18 50,10 60,8 70,12 80,6" stroke="rgba(255,255,255,.4)" stroke-width="1.5" stroke-linecap="round"/></svg></div></div>
+        </div>
+        <div class="app-lower">
+          <div class="app-card">
+            <div class="app-card-title">Import Data Into Dashboard</div>
+            <div class="app-card-sub">Sync your tools for instant insights</div>
+            <div class="import-item"><div class="import-left"><div class="import-icon ii-a">▲</div><div><div class="import-name">Atlas</div><div class="import-size">2.4mb</div></div></div><span class="import-action">Launch Inspector</span></div>
+            <div class="import-item"><div class="import-left"><div class="import-icon ii-b">◈</div><div><div class="import-name">Relay</div><div class="import-size">1.1mb</div></div></div><span class="import-action">Launch Inspector</span></div>
+            <div class="import-item"><div class="import-left"><div class="import-icon ii-c">⊕</div><div><div class="import-name">Auxel</div><div class="import-size">890kb</div></div></div><span class="import-action">Launch Inspector</span></div>
+            <button class="app-card-btn">Select ↓</button>
+          </div>
+          <div class="app-card">
+            <div class="app-card-title">Monthly Expenses</div>
+            <div class="app-card-sub">↑ 2%</div>
+            <div class="bar-chart">
+              <div class="bar" style="height:35%"></div><div class="bar hi" style="height:70%"></div><div class="bar" style="height:50%"></div><div class="bar hi" style="height:85%"></div><div class="bar" style="height:45%"></div><div class="bar hi" style="height:60%"></div><div class="bar" style="height:40%"></div><div class="bar hi" style="height:90%"></div><div class="bar" style="height:55%"></div><div class="bar hi" style="height:75%"></div><div class="bar" style="height:30%"></div><div class="bar hi" style="height:65%"></div>
+            </div>
+            <div class="bar-labels"><span class="bar-lbl">Jan</span><span class="bar-lbl">Feb</span><span class="bar-lbl">Mar</span><span class="bar-lbl">Apr</span><span class="bar-lbl">May</span><span class="bar-lbl">Jun</span><span class="bar-lbl">Jul</span><span class="bar-lbl">Aug</span><span class="bar-lbl">Sep</span><span class="bar-lbl">Oct</span><span class="bar-lbl">Nov</span><span class="bar-lbl">Dec</span></div>
+            <div style="text-align:right;margin-top:6px;"><span style="font-size:.68rem;color:var(--text3);">This week ›</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- LOGOS TICKER -->
+<div class="logos-sec">
+  <div class="logos-label">Join 4,000+ companies already growing with Zyric by Stapel</div>
+  <div style="overflow:hidden;">
+    <div class="logos-track">
+      <span class="logo-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>Volume</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Rise</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Trace</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Cloud</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2"/></svg>Clues</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Nexus</span>
+      <!-- duplicate for seamless -->
+      <span class="logo-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>Volume</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>Rise</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Trace</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>Cloud</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2"/></svg>Clues</span>
+      <span class="logo-item"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Nexus</span>
+    </div>
+  </div>
+</div>
+
+<!-- BENTO GRID -->
+<section class="bento-sec" id="about">
+  <div class="bento-inner">
+    <div style="text-align:center;margin-bottom:56px;">
+      <div class="badge badge-outline sr" style="display:inline-flex;gap:6px;margin-bottom:16px;"><span class="badge-dot"></span>Zyric Platform</div>
+      <h2 class="sr d1" style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:12px;">Everything you need to automate</h2>
+    </div>
+    <div class="bento-top">
+      <div class="bc bc-balance sr">
+        <div class="bc-title">Balance</div>
+        <div class="bc-sub">Real-time financial tracking with intelligent alerts.</div>
+        <div class="balance-amount">$74,512</div>
+        <div class="bal-progress"><div class="bal-step fill"></div><div class="bal-step fill"></div><div class="bal-step fill2"></div><div class="bal-step"></div><div class="bal-step"></div></div>
+        <div class="bal-stats"><div class="bal-stat"><span>$2,100</span>↑ 1.25%</div><div class="bal-stat"><span style="color:rgba(255,255,255,.3);">$0</span>Create Monthly</div></div>
+      </div>
+      <div class="bc bc-users sr d1">
+        <div class="bc-title">Users</div>
+        <div class="bc-sub">Track and segment your growing user base live.</div>
+        <div class="users-total">70,356</div>
+        <div class="users-change">Total users ↑ all time</div>
+        <div class="users-chart">
+          <svg viewBox="0 0 200 60" fill="none">
+            <defs><linearGradient id="ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,.2)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></linearGradient></defs>
+            <path d="M0,50 L25,42 L50,45 L75,28 L100,35 L125,18 L150,25 L175,10 L200,15 L200,60 L0,60Z" fill="url(#ug)"/>
+            <path d="M0,50 L25,42 L50,45 L75,28 L100,35 L125,18 L150,25 L175,10 L200,15" stroke="rgba(255,255,255,.5)" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="bc bc-funnel sr d2">
+        <div class="bc-title">Create</div>
+        <div class="bc-sub">Build intelligent funnels that convert automatically.</div>
+        <div class="funnel-wrap"><div class="funnel-shape"></div><div class="funnel-icon">◈</div></div>
+      </div>
+    </div>
+    <div class="bento-bot">
+      <div class="bc bc-ai sr">
+        <div class="bc-title">AI Sessions</div>
+        <div class="bc-sub">Monitor AI-driven workflows and session performance at a glance.</div>
+      </div>
+      <div class="bc bc-menu sr d1" style="position:relative;">
+        <div class="bc-sub" style="font-size:.7rem;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px;">Personal ▾</div>
+        <div class="menu-list">
+          <div class="menu-item active-item"><div class="menu-dot"></div>Issues</div>
+          <div class="menu-item"><div class="menu-dot"></div>Active</div>
+          <div class="menu-item"><div class="menu-dot"></div>Backlog</div>
+          <div class="menu-item"><div style="width:6px;height:6px;border-radius:2px;background:rgba(255,255,255,.25);flex-shrink:0;"></div>Projects</div>
+        </div>
+        <div class="sparkle-wrap"><span class="sparkle">✦</span><span class="sparkle" style="font-size:.7rem;margin-left:-2px;opacity:.4;">✦</span><span class="sparkle" style="font-size:1.4rem;margin-left:-4px;">✦</span></div>
+      </div>
+      <div class="bc bc-create sr d2">
+        <div class="bc-title">Create</div>
+        <div class="bc-sub">Spin up new automation pipelines with zero-code, in minutes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="feat-sec" id="features">
+  <div class="feat-inner">
+    <div class="feat-head sr">
+      <h2>Powerful Features</h2>
+      <p>Explore the frontiers of AI automation with Zyric. Your ideas become reality, transforming how your business operates every single day.</p>
+    </div>
+    <div class="feat-row sr">
+      <div class="feat-text">
+        <h3>Top Management, to help you see the bigger picture</h3>
+        <p>Centralise every workflow in one intelligent dashboard. Zyric by Stapel surfaces the insights that matter, eliminating noise across complex operations.</p>
+        <a href="#contact" class="feat-see-link">See this ›</a>
+        <div class="feat-checklist">
+          <div class="fci">Customisable layout for efficient coding</div>
+          <div class="fci">Find references to check your data</div>
+          <div class="fci">Create multiple profiles for versatility</div>
+        </div>
+      </div>
+      <div class="feat-visual sr d1">
+        <div class="feat-visual-header"><div class="fvh-icon">⊞</div><div class="fvh-text"><h4>Sessions</h4><p>Live session monitoring</p></div></div>
+        <div class="feat-visual-header" style="border-top:none;"><div class="fvh-icon" style="background:transparent;border:1px solid var(--rim);">◎</div><div class="fvh-text"><h4>Live Chat</h4><p style="color:rgba(255,255,255,.2);">AI-driven responses</p></div></div>
+        <div class="feat-visual-body">
+          <div style="position:absolute;bottom:0;right:0;width:60%;height:80%;border-radius:50% 0 0 0;background:radial-gradient(ellipse at 80% 80%,rgba(120,100,255,.08) 0%,rgba(255,255,255,.04) 30%,transparent 60%);pointer-events:none;"></div>
+          <div style="position:absolute;bottom:-10%;right:-5%;width:55%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.06);"></div>
+          <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--rim);display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:rgba(255,255,255,.35);position:relative;z-index:1;">◈</div>
+        </div>
+      </div>
+    </div>
+    <div class="feat-row rev sr">
+      <div class="feat-text">
+        <h3>Helping you with fast-reading charts on the go</h3>
+        <p>Instant visual intelligence at every touchpoint. Zyric's real-time charts turn complex data into decisions your team can act on immediately.</p>
+        <a href="#contact" class="feat-see-link">See this ›</a>
+        <div class="feat-checklist">
+          <div class="fci">Customisable layout for efficient coding</div>
+          <div class="fci">Find references to check your data</div>
+          <div class="fci">Create multiple profiles for versatility</div>
+        </div>
+      </div>
+      <div class="feat-visual sr d1">
+        <div class="feat-visual-header"><div class="fvh-icon" style="background:rgba(255,255,255,.12);">bc</div><div class="fvh-text"><h4>Charts always ON</h4><p>Real-time revenue tracking</p></div></div>
+        <div class="feat-visual-body">
+          <div class="glow-card">
+            <div class="glow-num">$4,820</div>
+            <div class="glow-lbl">Monthly revenue</div>
+            <div class="glow-bar-row">
+              <div class="gb" style="height:40%"></div><div class="gb hi" style="height:75%"></div><div class="gb" style="height:50%"></div><div class="gb hi" style="height:90%"></div><div class="gb" style="height:60%"></div><div class="gb hi" style="height:70%"></div><div class="gb" style="height:45%"></div><div class="gb hi" style="height:85%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ PRICING — NEW GLASS CARDS ═══════════ -->
+<section class="pricing-sec" id="pricing">
+  <div class="pricing-inner">
+    <div class="pricing-bg-num">Plans</div>
+    <div class="pricing-head sr">
+      <h2>Pricing &amp; our plans</h2>
+      <p>Transparent pricing for every stage of growth — from your first automation to a fully integrated brand funnel.</p>
+    </div>
+
+    <!-- Tab toggle -->
+    <div class="pricing-tab-wrap sr d1">
+      <div class="pricing-tab-group">
+        <button class="pricing-tab-btn on" onclick="showPricingTab('automation',this)">Automation</button>
+        <button class="pricing-tab-btn" onclick="showPricingTab('website',this)">Website Creation</button>
+      </div>
+    </div>
+
+    <!-- AUTOMATION PLANS -->
+    <div id="ptab-automation">
+      <div class="pc-grid sr d1">
+        <!-- STARTER -->
+        <div class="pc">
+          <div class="pc-tier">Starter</div>
+          <div class="pc-price"><sub>₹</sub>3,999</div>
+          <div class="pc-price-note">up to ₹7,999</div>
+          <div class="pc-name">Starter Plan</div>
+          <div class="pc-desc">Easy entry offer — built to close fast for local shops &amp; small businesses ready to automate.</div>
+          <div class="pc-delivery">⏱ 3–5 day delivery</div>
+          <a href="#contact" class="pc-btn pc-btn-dark">Get started</a>
+          <ul class="pc-features">
+            <li>1 automation — DM reply or lead capture</li>
+            <li>Instagram or WhatsApp setup</li>
+            <li>Basic workflow configuration</li>
+            <li>Google review setup — auto review request link <span class="star">⭐</span></li>
+          </ul>
+        </div>
+        <!-- GROWTH -->
+        <div class="pc pop">
+          <div class="pc-badge">Best Value</div>
+          <div class="pc-tier">Growth</div>
+          <div class="pc-price"><sub>₹</sub>9,999</div>
+          <div class="pc-price-note">up to ₹19,999</div>
+          <div class="pc-name">Growth Plan</div>
+          <div class="pc-desc">Our main package — maximum value for growing businesses ready to dominate their market.</div>
+          <div class="pc-delivery">⏱ 5–10 day delivery</div>
+          <a href="#contact" class="pc-btn pc-btn-pop">Get started</a>
+          <ul class="pc-features">
+            <li>2–4 automations — DM funnel + follow-ups</li>
+            <li>CRM via Google Sheets</li>
+            <li>Smart replies + keyword triggers</li>
+            <li>Google review automation — collect &amp; filter <span class="star">⭐</span></li>
+            <li>Basic analytics dashboard</li>
+          </ul>
+        </div>
+        <!-- PRO -->
+        <div class="pc">
+          <div class="pc-tier">Pro</div>
+          <div class="pc-price"><sub>₹</sub>24,999</div>
+          <div class="pc-price-note">up to ₹49,999</div>
+          <div class="pc-name">Pro Plan</div>
+          <div class="pc-desc">For serious brands ready for full-funnel automation — from ads to booking, end-to-end.</div>
+          <div class="pc-delivery">⏱ 7–14 day delivery &amp; support</div>
+          <a href="#contact" class="pc-btn pc-btn-dark">Get started</a>
+          <ul class="pc-features">
+            <li>Full funnel — ads → DM → booking</li>
+            <li>AI chatbot with custom responses</li>
+            <li>Instagram + WhatsApp + Email</li>
+            <li>Advanced logic &amp; segmentation</li>
+            <li>Advanced review system — auto follow-up <span class="star">⭐</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEBSITE PLANS -->
+    <div id="ptab-website" style="display:none;">
+      <div class="pc-grid sr d1">
+        <!-- BASIC -->
+        <div class="pc">
+          <div class="pc-tier">Basic</div>
+          <div class="pc-price"><sub>₹</sub>4,999</div>
+          <div class="pc-price-note">up to ₹8,999</div>
+          <div class="pc-name">Basic Website</div>
+          <div class="pc-desc">Good for local businesses — fast setup, clean design, mobile-ready and live in days.</div>
+          <div class="pc-delivery">&nbsp;</div>
+          <a href="#contact" class="pc-btn pc-btn-dark">Get started</a>
+          <ul class="pc-features">
+            <li>1–3 pages: Home, About, Contact</li>
+            <li>Mobile responsive design</li>
+            <li>Fast setup &amp; delivery</li>
+          </ul>
+        </div>
+        <!-- BUSINESS -->
+        <div class="pc pop">
+          <div class="pc-badge">Best Value</div>
+          <div class="pc-tier">Business</div>
+          <div class="pc-price"><sub>₹</sub>9,999</div>
+          <div class="pc-price-note">up to ₹14,999</div>
+          <div class="pc-name">Business Website</div>
+          <div class="pc-desc">Full business presence with lead capture, SEO foundation and review section built in.</div>
+          <div class="pc-delivery">&nbsp;</div>
+          <a href="#contact" class="pc-btn pc-btn-pop">Get started</a>
+          <ul class="pc-features">
+            <li>4–6 pages</li>
+            <li>Lead capture forms</li>
+            <li>Basic SEO setup</li>
+            <li>Google review section <span class="star">⭐</span></li>
+          </ul>
+        </div>
+        <!-- ADVANCED -->
+        <div class="pc">
+          <div class="pc-tier">Advanced</div>
+          <div class="pc-price"><sub>₹</sub>15,999</div>
+          <div class="pc-price-note">up to ₹24,999</div>
+          <div class="pc-name">Advanced Website</div>
+          <div class="pc-desc">Full modern UI with landing pages, funnel and automation integration for serious brands.</div>
+          <div class="pc-delivery">&nbsp;</div>
+          <a href="#contact" class="pc-btn pc-btn-dark">Get started</a>
+          <ul class="pc-features">
+            <li>Full modern UI design</li>
+            <li>Landing pages + funnel</li>
+            <li>Automation integration</li>
+            <li>Speed optimized &amp; performance-tuned</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- RETAINER -->
+    <div class="retainer-wrap sr d2">
+      <div class="retainer-card">
+        <div>
+          <div class="ret-tag">💰 Monthly Retainer — Don't Skip This</div>
+          <div class="ret-title">Ongoing support &amp; optimization</div>
+          <div class="ret-desc">Fix issues, improve automations, add features, optimize conversions — every month without the overhead of a new project. Powered by Zyric by Stapel.</div>
+        </div>
+        <div class="ret-right">
+          <div class="ret-price">₹2,999 – ₹9,999<small>per month</small></div>
+          <a href="#contact" class="pc-btn pc-btn-pop" style="min-width:180px;text-align:center;display:inline-block;">Talk to us →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOMATION WORKFLOWS -->
+<section class="automation-sec" id="automation">
+  <div class="pricing-inner">
+    <div class="pricing-bg-num">AUTO</div>
+    <div class="pricing-head sr">
+      <h2>Automation Workflows</h2>
+      <p>Deploy intelligent automation across your entire business stack. Pre-built workflows that activate in minutes, not months.</p>
+    </div>
+    <div class="auto-grid sr d1">
+      <div class="auto-card">
+        <div class="auto-icon">⚡</div>
+        <div class="pc-price" style="font-size:1.6rem;letter-spacing:-.04em;margin-bottom:8px;">Trigger<br>Automation</div>
+        <div class="pc-price-note" style="margin-bottom:6px;">Event-based workflows</div>
+        <div class="pc-name">Reactive</div>
+        <div class="pc-desc">Automatically fire complex multi-step workflows the instant a trigger condition is met — form submissions, CRM updates, new orders, support tickets.</div>
+        <a href="#contact" class="pc-btn pc-btn-dark">Activate →</a>
+        <ul class="pc-features">
+          <li>Webhook + API triggers</li>
+          <li>CRM &amp; form integrations</li>
+          <li>Real-time event processing</li>
+          <li>Conditional branching logic</li>
+          <li>Failure notifications</li>
+        </ul>
+      </div>
+      <div class="auto-card pop">
+        <div class="auto-icon">🤖</div>
+        <div class="pc-price" style="font-size:1.6rem;letter-spacing:-.04em;margin-bottom:8px;">AI Agent<br>Workflows</div>
+        <div class="pc-price-note" style="margin-bottom:6px;">Autonomous decision-making</div>
+        <div class="pc-name">Intelligent</div>
+        <div class="pc-desc">Let AI agents handle complex decisions, route tickets, draft responses, classify data, and manage pipelines — all without human intervention.</div>
+        <a href="#contact" class="pc-btn pc-btn-pop">Activate →</a>
+        <ul class="pc-features">
+          <li>LLM-powered routing</li>
+          <li>Auto-draft &amp; send responses</li>
+          <li>Smart data classification</li>
+          <li>Pipeline auto-management</li>
+          <li>Human-in-the-loop escalation</li>
+          <li>Audit trail &amp; explainability</li>
+        </ul>
+      </div>
+      <div class="auto-card">
+        <div class="auto-icon">🔄</div>
+        <div class="pc-price" style="font-size:1.6rem;letter-spacing:-.04em;margin-bottom:8px;">Scheduled<br>Pipelines</div>
+        <div class="pc-price-note" style="margin-bottom:6px;">Time-based data orchestration</div>
+        <div class="pc-name">Orchestrated</div>
+        <div class="pc-desc">Run recurring workflows on your schedule — sync databases, generate reports, push data across systems, and clean records automatically.</div>
+        <a href="#contact" class="pc-btn pc-btn-dark">Activate →</a>
+        <ul class="pc-features">
+          <li>Cron + interval scheduling</li>
+          <li>Multi-system data sync</li>
+          <li>Auto-report generation</li>
+          <li>Record dedup &amp; cleanup</li>
+          <li>Email/Slack digest delivery</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="blog-sec" id="blog">
+  <div class="blog-inner">
+    <div class="blog-head sr">
+      <h2>Blog</h2>
+      <p>A rich tapestry of articles, tutorials, and insights from the Zyric by Stapel team.</p>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-card sr">
+        <div class="blog-img bi-1">
+          <div class="blog-img-inner"><div class="blog-shape" style="border-radius:40% 60% 60% 40% / 40% 40% 60% 60%;"></div></div>
+          <div class="blog-arrow">↗</div>
+          <div class="blog-overlay"><div class="blog-overlay-title">Digital Age</div><div class="blog-overlay-meta">How AI is redefining what small businesses can achieve. ↗<br>Nulla diam commodo nisl id. Maecenas blandit.</div></div>
+        </div>
+      </div>
+      <div class="blog-card sr d1">
+        <div class="blog-img bi-2">
+          <div class="blog-img-inner"><div class="blog-shape" style="border-radius:60% 40% 40% 60% / 60% 60% 40% 40%;width:50%;height:70%;"></div></div>
+          <div class="blog-arrow">↗</div>
+        </div>
+        <div class="blog-body">
+          <div class="blog-tag">Architecture</div>
+          <div class="blog-title">The Architecture of Modern AI Systems</div>
+          <div class="blog-excerpt">Exploring the foundations of intelligent automation in 2026.</div>
+        </div>
+      </div>
+      <div class="blog-card sr d2">
+        <div class="blog-img bi-3">
+          <div class="blog-img-inner"><div class="blog-shape" style="border-radius:50% 50% 30% 70% / 50% 70% 30% 50%;width:55%;height:65%;"></div></div>
+          <div class="blog-arrow">↗</div>
+        </div>
+        <div class="blog-body">
+          <div class="blog-tag">Growth</div>
+          <div class="blog-title">Scaling Your Business with AI Automation</div>
+          <div class="blog-excerpt">How 200+ businesses transformed their operations in 72 hours with Zyric by Stapel.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SPLIT -->
+<section class="cta-sec" id="contact">
+  <div class="cta-grid sr">
+    <div class="cta-left">
+      <div class="cta-glow"></div>
+      <h2>Transform Your Work<br>with Zyric</h2>
+      <p>Embark on a transformative journey of AI-powered excellence with Zyric by Stapel.</p>
+      <div class="cta-form">
+        <input class="cta-inp" placeholder="Enter your email address"/>
+        <button class="cta-submit">Go Ahead →</button>
+      </div>
+      <div class="cta-by">A product by <strong>Stapel</strong> · AI Automation for modern business</div>
+    </div>
+    <div class="cta-right">
+      <div class="cta-app">
+        <div class="cta-app-nav">
+          <span class="can-logo">
+            <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 38 L38 55 L8 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M92 38 L62 55 L92 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="46" y="20" width="9" height="60" rx="4.5" fill="white"/></svg>
+            ZYRIC
+          </span>
+          <div class="can-links">
+            <a href="#">▲ Analytics</a>
+            <a href="#">◎ Projects</a>
+            <a href="#">⊕ Customers</a>
+            <a href="#">◈ Campaigns</a>
+          </div>
+        </div>
+        <div class="cta-app-body">
+          <div class="can-title">Dashboard</div>
+          <div class="can-cards">
+            <div class="can-card"><div class="can-card-lbl">Total Users</div><div class="can-card-val">3,244</div></div>
+            <div class="can-card"><div class="can-card-lbl">Revenue</div><div class="can-card-val">$8.4k</div></div>
+            <div class="can-card"><div class="can-card-lbl">Active</div><div class="can-card-val">94.2%</div></div>
+          </div>
+          <div class="can-lower">
+            <div class="can-table">
+              <div class="can-table-title">Import Data</div>
+              <div class="can-row"><div class="can-row-left"><div class="can-row-icon">▲</div><div class="can-row-name">Atlas</div></div><span class="can-row-action">Inspect</span></div>
+              <div class="can-row"><div class="can-row-left"><div class="can-row-icon">◈</div><div class="can-row-name">Relay</div></div><span class="can-row-action">Inspect</span></div>
+              <div class="can-row"><div class="can-row-left"><div class="can-row-icon">⊕</div><div class="can-row-name">Auxel</div></div><span class="can-row-action">Inspect</span></div>
+            </div>
+            <div class="can-chart">
+              <div class="can-chart-title">Monthly Expenses</div>
+              <div class="can-bars">
+                <div class="cbar" style="height:30%"></div><div class="cbar h" style="height:65%"></div><div class="cbar" style="height:45%"></div><div class="cbar h" style="height:80%"></div><div class="cbar" style="height:55%"></div><div class="cbar h" style="height:70%"></div><div class="cbar" style="height:40%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cta-accent-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     3D CARD SLIDER SECTION
+══════════════════════════════════════ -->
+<section class="slider-sec" id="showcase">
+  <div class="Si">
+    <div class="slider-head sr">
+      <div class="badge badge-outline" style="display:inline-flex;gap:6px;margin-bottom:18px;"><span class="badge-dot"></span>Showcase</div>
+      <h2 class="glitch-title" data-text="What We've Built">What We've Built</h2>
+      <p>Explore how Zyric transforms businesses across every industry with intelligent AI-powered solutions.</p>
+    </div>
+
+    <div class="slider-stage sr d1" id="slider3d">
+      <div class="slider-track" id="sliderTrack">
+
+        <!-- Card 0 -->
+        <div class="slide-card active" data-idx="0">
+          <div class="slide-img-placeholder" style="background:linear-gradient(135deg,#0d0d1a 0%,#1a1030 40%,#0a0a14 100%);">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=680&q=80&auto=format&fit=crop" alt="AI Dashboard" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85;">
+          </div>
+          <div class="slide-body">
+            <span class="slide-tag">AI Dashboard</span>
+            <div class="slide-title">Real-Time Analytics Command Center</div>
+            <div class="slide-desc">Live data streams, auto-insights and predictive alerts in one unified view.</div>
+            <div class="slide-pill">⚡ Zyric Platform</div>
+          </div>
+        </div>
+
+        <!-- Card 1 -->
+        <div class="slide-card right1" data-idx="1">
+          <div class="slide-img-placeholder" style="background:linear-gradient(135deg,#0a1a0a 0%,#0f2a0f 40%,#060d06 100%);">
+            <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=680&q=80&auto=format&fit=crop" alt="Automation Flow" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85;">
+          </div>
+          <div class="slide-body">
+            <span class="slide-tag">Automation</span>
+            <div class="slide-title">Smart Workflow Engine</div>
+            <div class="slide-desc">Trigger-based automation flows that handle complex logic without code.</div>
+            <div class="slide-pill">🤖 AI Agent</div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="slide-card right2" data-idx="2">
+          <div class="slide-img-placeholder" style="background:linear-gradient(135deg,#1a0a1a 0%,#2a0f2a 40%,#0d060d 100%);">
+            <img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=680&q=80&auto=format&fit=crop" alt="Social Automation" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85;">
+          </div>
+          <div class="slide-body">
+            <span class="slide-tag">Social Media</span>
+            <div class="slide-title">Instagram DM Funnel Automation</div>
+            <div class="slide-desc">Auto-reply, lead capture and CRM sync — all running 24/7 hands-free.</div>
+            <div class="slide-pill">📱 WhatsApp + IG</div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="slide-card left1" data-idx="3">
+          <div class="slide-img-placeholder" style="background:linear-gradient(135deg,#0a0a1a 0%,#101030 40%,#060610 100%);">
+            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=680&q=80&auto=format&fit=crop" alt="Growth" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85;">
+          </div>
+          <div class="slide-body">
+            <span class="slide-tag">Growth</span>
+            <div class="slide-title">Revenue Growth Dashboard</div>
+            <div class="slide-desc">Track performance, conversion rates and MRR — all in real time.</div>
+            <div class="slide-pill">📈 Analytics</div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="slide-card left2" data-idx="4">
+          <div class="slide-img-placeholder" style="background:linear-gradient(135deg,#1a1000 0%,#2a1a00 40%,#0d0800 100%);">
+            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=680&q=80&auto=format&fit=crop" alt="Team" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.85;">
+          </div>
+          <div class="slide-body">
+            <span class="slide-tag">Team Ops</span>
+            <div class="slide-title">Collaborative AI Workspace</div>
+            <div class="slide-desc">Multi-user boards, AI suggestions and real-time task orchestration.</div>
+            <div class="slide-pill">👥 Teams</div>
+          </div>
+        </div>
+
+      </div><!-- /slider-track -->
+    </div><!-- /slider-stage -->
+
+    <div class="slider-controls">
+      <button class="slider-btn" id="sliderPrev" aria-label="Previous">←</button>
+      <div class="slider-dots" id="sliderDots">
+        <div class="slider-dot on"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+      </div>
+      <button class="slider-btn" id="sliderNext" aria-label="Next">→</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     EXPLODING OBJECT SECTION
+══════════════════════════════════════ -->
+<section class="explode-sec" id="platform">
+  <div class="Si">
+    <div class="explode-head sr">
+      <div class="badge badge-outline" style="display:inline-flex;gap:6px;margin-bottom:18px;"><span class="badge-dot"></span>Under The Hood</div>
+      <h2 class="glitch-title" data-text="The Zyric Platform">The Zyric Platform</h2>
+      <p>Click to explore every layer of Zyric's AI engine — from data ingestion to intelligent output delivery.</p>
+    </div>
+
+    <div class="explode-stage sr d1" id="explodeStage">
+
+      <!-- SVG connector lines -->
+      <svg class="explode-lines" id="explodeLines" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+        <line id="el-1" x1="400" y1="300" x2="145" y2="120"/>
+        <line id="el-2" x1="400" y1="300" x2="655" y2="120"/>
+        <line id="el-3" x1="400" y1="300" x2="145" y2="480"/>
+        <line id="el-4" x1="400" y1="300" x2="655" y2="480"/>
+        <line id="el-5" x1="400" y1="300" x2="60" y2="300"/>
+        <line id="el-6" x1="400" y1="300" x2="740" y2="300"/>
+      </svg>
+
+      <!-- Central core -->
+      <div class="explode-core" id="explodeCore" onclick="triggerExplode()">
+        <div class="explode-core-inner">
+          <div class="explode-pulse-ring"></div>
+          <div class="explode-pulse-ring explode-pulse-ring2"></div>
+          <svg class="explode-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 38 L38 55 L8 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M92 38 L62 55 L92 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <rect x="46" y="20" width="9" height="60" rx="4.5" fill="white"/>
+          </svg>
+          <div class="explode-core-label">Zyric Core</div>
+        </div>
+      </div>
+
+      <!-- Panel 1: Top Left -->
+      <div class="explode-panel ep-1">
+        <div class="ep-icon">📥</div>
+        <div class="ep-title">Data Ingestion</div>
+        <div class="ep-desc">Pulls live data from CRMs, forms, APIs and social platforms in real time.</div>
+        <div class="ep-stat">200+</div>
+        <div class="ep-stat-lbl">INTEGRATIONS</div>
+      </div>
+
+      <!-- Panel 2: Top Right -->
+      <div class="explode-panel ep-2">
+        <div class="ep-icon">🧠</div>
+        <div class="ep-title">AI Brain</div>
+        <div class="ep-desc">LLM-powered decision engine that learns your business logic and adapts.</div>
+        <div class="ep-stat">99.4%</div>
+        <div class="ep-stat-lbl">ACCURACY</div>
+      </div>
+
+      <!-- Panel 3: Bottom Left -->
+      <div class="explode-panel ep-3">
+        <div class="ep-icon">⚡</div>
+        <div class="ep-title">Trigger Engine</div>
+        <div class="ep-desc">Millisecond response to events — webhooks, keyword triggers and time-based crons.</div>
+        <div class="ep-stat">&lt;50ms</div>
+        <div class="ep-stat-lbl">RESPONSE TIME</div>
+      </div>
+
+      <!-- Panel 4: Bottom Right -->
+      <div class="explode-panel ep-4">
+        <div class="ep-icon">📊</div>
+        <div class="ep-title">Analytics Layer</div>
+        <div class="ep-desc">Real-time dashboards, conversion tracking and revenue attribution built in.</div>
+        <div class="ep-stat">24/7</div>
+        <div class="ep-stat-lbl">LIVE MONITORING</div>
+      </div>
+
+      <!-- Panel 5: Left -->
+      <div class="explode-panel ep-5" style="width:160px;">
+        <div class="ep-icon">🔒</div>
+        <div class="ep-title">Security</div>
+        <div class="ep-desc">End-to-end encrypted. SOC 2 compliant data handling.</div>
+      </div>
+
+      <!-- Panel 6: Right -->
+      <div class="explode-panel ep-6" style="width:160px;">
+        <div class="ep-icon">🚀</div>
+        <div class="ep-title">Delivery</div>
+        <div class="ep-desc">Push results via WhatsApp, Email, Slack or custom API.</div>
+      </div>
+
+    </div><!-- /explode-stage -->
+
+    <div class="explode-trigger-hint">
+      <span id="explodeTriggerBtn" onclick="triggerExplode()">✦ Click the Zyric Core to explore</span>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div class="ft-top">
+      <div>
+        <a href="#home" class="ft-logo-row">
+          <svg class="ft-logo-img" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 38 L38 55 L8 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M92 38 L62 55 L92 72" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <rect x="46" y="20" width="9" height="60" rx="4.5" fill="white"/>
+          </svg>
+          <span class="ft-logo-mark">Zyric<sup style="font-size:.55rem;opacity:.4;vertical-align:super;">™</sup></span>
+          <span class="ft-logo-by">by Stapel</span>
+        </a>
+        <div class="ft-tagline">Transform Your Work<br>with Zyric</div>
+        <p class="ft-desc">Embark on a transformative journey of AI excellence with Zyric by Stapel, and more information to share in a short.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Main Pages</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#blog">Blog</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Social Media</h4>
+        <ul>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#">Twitter / X</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>More Stuff</h4>
+        <ul>
+          <li><a href="#">Style Guide</a></li>
+          <li><a href="#">Licensing</a></li>
+          <li><a href="#">Instructions</a></li>
+          <li><a href="#">Change Log</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span class="ft-copy">© 2026 Zyric™ by Stapel. All rights reserved.</span>
+      <span class="ft-stapel">Built with precision by <span>Stapel</span></span>
+    </div>
+  </div>
+</footer>
+
+<!-- FLOATING VIDEO WIDGET -->
+<div id="floating-video">
+  <div class="fv-bar">
+    <div class="fv-bar-left">
+      <div class="fv-live-dot"></div>
+      <span class="fv-bar-title">Zyric Demo 2026</span>
+    </div>
+    <div class="fv-bar-right">
+      <button class="fv-ctrl-btn" id="fv-minimize-btn" title="Minimize">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>
+      </button>
+      <button class="fv-ctrl-btn" id="fv-close-btn" title="Close">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="fv-video-wrap">
+    <video id="hero-video" autoplay muted loop playsinline>
+      <source src="Untitled_design.mp4" type="video/mp4">
+    </video>
+    <div class="fv-video-overlay">
+      <button class="fv-play-btn" onclick="toggleVideo()">
+        <svg id="play-icon" width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pause-icon" width="10" height="10" viewBox="0 0 24 24" fill="white" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button class="fv-fullscreen-btn" onclick="document.getElementById('hero-video').requestFullscreen()">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* SPLASH */
+(function(){
+  document.body.classList.add('splash-active');
+  const splash = document.getElementById('intro-splash');
+  setTimeout(function(){
+    splash.classList.add('hide');
+    document.body.classList.remove('splash-active');
+    setTimeout(function(){ splash.style.display='none'; }, 850);
+  }, 2700);
+})();
+
+/* CURSOR */
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+let mx=0,my=0,tx=0,ty=0;
+if(window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+  (function loop(){tx+=(mx-tx)*.12;ty+=(my-ty)*.12;curR.style.left=tx+'px';curR.style.top=ty+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.bc,.blog-card,.pc,.auto-card,.import-item,.menu-item,.vob-btn,.retainer-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+  });
+}
+
+/* FLOATING VIDEO */
+(function(){
+  const fv = document.getElementById('floating-video');
+  const closeBtn = document.getElementById('fv-close-btn');
+  const minBtn = document.getElementById('fv-minimize-btn');
+  let minimized = false;
+  let shown = false;
+
+  // Show after scrolling past hero
+  function checkScroll(){
+    if(!shown && window.scrollY > window.innerHeight * 0.4){
+      shown = true;
+      fv.classList.add('fv-visible');
+    }
+  }
+  window.addEventListener('scroll', checkScroll, {passive:true});
+
+  // Close button
+  closeBtn.addEventListener('click', ()=>{
+    fv.classList.remove('fv-visible');
+    shown = false;
+  });
+
+  // Minimize / restore
+  minBtn.addEventListener('click', ()=>{
+    minimized = !minimized;
+    fv.classList.toggle('fv-minimized', minimized);
+    minBtn.innerHTML = minimized
+      ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>'
+      : '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>';
+    if(minimized) minBtn.title = 'Restore';
+    else minBtn.title = 'Minimize';
+  });
+
+  // Draggable
+  let isDragging = false, startX, startY, startRight, startBottom;
+  fv.addEventListener('mousedown', e=>{
+    if(e.target.closest('button') || e.target.closest('video')) return;
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = fv.getBoundingClientRect();
+    startRight = window.innerWidth - rect.right;
+    startBottom = window.innerHeight - rect.bottom;
+    fv.style.transition = 'opacity .4s,box-shadow .3s';
+    document.body.style.userSelect = 'none';
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!isDragging) return;
+    const dx = startX - e.clientX;
+    const dy = startY - e.clientY;
+    fv.style.right = Math.max(8, startRight + dx) + 'px';
+    fv.style.bottom = Math.max(8, startBottom + dy) + 'px';
+  });
+  document.addEventListener('mouseup', ()=>{
+    if(isDragging){
+      isDragging = false;
+      fv.style.transition = 'transform .4s cubic-bezier(.23,1,.32,1),opacity .4s,box-shadow .3s,width .3s,border-radius .3s';
+      document.body.style.userSelect = '';
+    }
+  });
+})();
+
+/* VIDEO TOGGLE */
+function toggleVideo(){
+  const v=document.getElementById('hero-video');
+  const pi=document.getElementById('play-icon'),pau=document.getElementById('pause-icon');
+  if(!v) return;
+  if(v.paused){v.play();if(pi)pi.style.display='none';if(pau)pau.style.display='block';}
+  else{v.pause();if(pi)pi.style.display='block';if(pau)pau.style.display='none';}
+}
+
+
+window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('solid',scrollY>50);});
+
+/* ACTIVE NAV */
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let c='';
+  sections.forEach(s=>{if(scrollY>=s.offsetTop-100)c=s.id;});
+  navLinks.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+c);});
+},{passive:true});
+
+/* SCROLL REVEAL */
+const srO=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');srO.unobserve(e.target);}});},{threshold:.05});
+document.querySelectorAll('.sr').forEach(el=>srO.observe(el));
+
+/* SMOOTH SCROLL */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}});
+});
+
+/* PRICING TABS */
+function showPricingTab(id, btn) {
+  document.getElementById('ptab-automation').style.display = 'none';
+  document.getElementById('ptab-website').style.display = 'none';
+  document.getElementById('ptab-' + id).style.display = '';
+  document.querySelectorAll('.pricing-tab-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+/* ══════════════════════════════════════
+   IMMERSIVE SCROLL REVEAL SYSTEM
+══════════════════════════════════════ */
+(function() {
+  // Glitch title reveal
+  const glitchObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        el.classList.add('glitch-active');
+        setTimeout(() => el.classList.remove('glitch-active'), 500);
+        // Repeat glitch every 5s
+        el._glitchInterval = setInterval(() => {
+          el.classList.add('glitch-active');
+          setTimeout(() => el.classList.remove('glitch-active'), 500);
+        }, 5000);
+        glitchObserver.unobserve(el);
+      }
+    });
+  }, { threshold: .2 });
+  document.querySelectorAll('.glitch-title').forEach(el => glitchObserver.observe(el));
+
+  // Enhanced reveal classes
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('on');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: .08 });
+
+  document.querySelectorAll('.reveal-curtain,.reveal-blur,.reveal-left,.reveal-right,.reveal-scale,.stagger-children').forEach(el => revealObs.observe(el));
+
+  // Parallax on scroll for orbs
+  window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    document.querySelectorAll('.orb-1').forEach(o => {
+      o.style.transform = `translate(${sy*.04}px,${sy*.025}px)`;
+    });
+  }, { passive: true });
+
+  // Counter animation for numbers
+  function animateCount(el, target, suffix='') {
+    let start = 0;
+    const duration = 1400;
+    const step = t => {
+      const progress = Math.min(t / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(ease * target).toLocaleString() + suffix;
+      if (progress < 1) requestAnimationFrame(ts => step(ts - startTs));
+    };
+    let startTs;
+    requestAnimationFrame(ts => { startTs = ts; step(0); });
+  }
+  // Observe stat cards in hero dashboard
+  const countObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const val = e.target;
+        const txt = val.textContent;
+        const num = parseFloat(txt.replace(/[^0-9.]/g,''));
+        if (!isNaN(num) && num > 0) {
+          const suffix = txt.includes('%') ? '%' : txt.includes('k') ? 'k' : '';
+          if (suffix === 'k') animateCount(val, num * 1000, 'k');
+          else animateCount(val, num, suffix);
+        }
+        countObs.unobserve(val);
+      }
+    });
+  }, { threshold: .5 });
+  document.querySelectorAll('.sc-val,.users-total,.balance-amount').forEach(el => countObs.observe(el));
+})();
+
+/* ══════════════════════════════════════
+   3D CARD SLIDER
+══════════════════════════════════════ */
+(function() {
+  const CLASSES = ['left2','left1','active','right1','right2','hidden'];
+  const cards = document.querySelectorAll('.slide-card');
+  const dots = document.querySelectorAll('.slider-dot');
+  let current = 0;
+  const total = cards.length;
+  let autoTimer;
+
+  function getClass(offset) {
+    if (offset === 0) return 'active';
+    if (offset === 1 || offset === -(total-1)) return 'right1';
+    if (offset === 2 || offset === -(total-2)) return 'right2';
+    if (offset === -1 || offset === (total-1)) return 'left1';
+    if (offset === -2 || offset === (total-2)) return 'left2';
+    return 'hidden';
+  }
+
+  function update() {
+    cards.forEach((card, i) => {
+      card.className = 'slide-card';
+      let offset = i - current;
+      // Normalize
+      if (offset > total / 2) offset -= total;
+      if (offset < -total / 2) offset += total;
+      card.classList.add(getClass(offset));
+    });
+    dots.forEach((d, i) => d.classList.toggle('on', i === current));
+  }
+
+  function next() {
+    current = (current + 1) % total;
+    update();
+  }
+  function prev() {
+    current = (current - 1 + total) % total;
+    update();
+  }
+
+  document.getElementById('sliderNext').addEventListener('click', () => { next(); resetAuto(); });
+  document.getElementById('sliderPrev').addEventListener('click', () => { prev(); resetAuto(); });
+
+  dots.forEach((d, i) => {
+    d.addEventListener('click', () => { current = i; update(); resetAuto(); });
+  });
+
+  // Click side cards to navigate
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = parseInt(card.dataset.idx);
+      if (card.classList.contains('right1') || card.classList.contains('right2')) { next(); resetAuto(); }
+      else if (card.classList.contains('left1') || card.classList.contains('left2')) { prev(); resetAuto(); }
+    });
+  });
+
+  // Drag / swipe
+  let startX = null;
+  const stage = document.getElementById('slider3d');
+  stage.addEventListener('mousedown', e => { startX = e.clientX; });
+  stage.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('mouseup', e => {
+    if (startX !== null) {
+      const dx = e.clientX - startX;
+      if (dx > 40) { prev(); resetAuto(); }
+      else if (dx < -40) { next(); resetAuto(); }
+      startX = null;
+    }
+  });
+  stage.addEventListener('touchend', e => {
+    if (startX !== null) {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (dx > 40) { prev(); resetAuto(); }
+      else if (dx < -40) { next(); resetAuto(); }
+      startX = null;
+    }
+  });
+
+  function resetAuto() { clearInterval(autoTimer); autoTimer = setInterval(next, 4000); }
+  resetAuto();
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { next(); resetAuto(); }
+    if (e.key === 'ArrowLeft') { prev(); resetAuto(); }
+  });
+})();
+
+/* ══════════════════════════════════════
+   EXPLODING OBJECT
+══════════════════════════════════════ */
+let exploded = false;
+function triggerExplode() {
+  const stage = document.getElementById('explodeStage');
+  const btn = document.getElementById('explodeTriggerBtn');
+
+  if (!exploded) {
+    // Burst particles
+    spawnParticles();
+    stage.classList.add('exploded');
+    btn.textContent = '✦ Click again to collapse';
+    exploded = true;
+  } else {
+    stage.classList.remove('exploded');
+    btn.textContent = '✦ Click the Zyric Core to explore';
+    exploded = false;
+  }
+}
+
+function spawnParticles() {
+  const stage = document.getElementById('explodeStage');
+  const angles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+  angles.forEach(angle => {
+    const p = document.createElement('div');
+    p.className = 'burst-particle';
+    const rad = angle * Math.PI / 180;
+    const dist = 40 + Math.random() * 30;
+    p.style.setProperty('--dx', Math.cos(rad) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(rad) * dist + 'px');
+    p.style.background = Math.random() > .5 ? 'rgba(255,255,255,.8)' : 'rgba(120,100,255,.9)';
+    stage.appendChild(p);
+    p.classList.add('fire');
+    setTimeout(() => p.remove(), 900);
+  });
+}
+
+// Auto-trigger explode when section comes into view
+(function(){
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !exploded) {
+        setTimeout(() => {
+          if (!exploded) triggerExplode();
+        }, 800);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: .3 });
+  const stage = document.getElementById('explodeStage');
+  if (stage) obs.observe(stage);
+})();
+
+</script>
+</body>
+</html>
